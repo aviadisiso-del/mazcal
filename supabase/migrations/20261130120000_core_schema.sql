@@ -686,6 +686,10 @@ begin
       'create policy %I on public.%I for delete to authenticated using (public.has_account_write(owner_id))',
       t || '_delete', t
     );
+
+    -- הרשאה מפורשת, כדי שהסכימה לא תהיה תלויה בהגדרות ברירת המחדל של הפרויקט.
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('revoke all on public.%I from anon', t);
   end loop;
 end
 $do$;
@@ -760,10 +764,24 @@ create policy account_transfers_update on public.account_transfers
 
 -- ═════════════════════════ הרשאות ═════════════════════════
 
+grant usage on schema public to authenticated, anon;
+
+-- הטבלאות הנותרות, שאינן בלולאה הגנרית
+do $do$
+declare
+  t text;
+begin
+  foreach t in array array['profiles', 'account_shares', 'account_transfers', 'share_links']
+  loop
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('revoke all on public.%I from anon', t);
+  end loop;
+end
+$do$;
+
 -- למשתמש אנונימי אין שום גישה ישירה לטבלאות, גם לא דרך ה-API.
 revoke all on all tables in schema public from anon;
 revoke all on all sequences in schema public from anon;
-revoke all on all functions in schema public from anon;
 
 alter default privileges in schema public revoke all on tables from anon;
 alter default privileges in schema public revoke all on functions from anon;

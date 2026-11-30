@@ -17,6 +17,8 @@ import pg from "pg";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 dotenv.config({ path: join(root, ".env.local"), quiet: true });
 
+const BREAK = String.fromCharCode(10);
+
 const MIGRATIONS_DIR = join(root, "supabase", "migrations");
 
 function connectionString() {
@@ -30,6 +32,18 @@ function connectionString() {
         'Connection string -> לשונית "Session pooler" -> העתק את ה-URI,',
         "והחלף את [YOUR-PASSWORD] בסיסמת מסד הנתונים שיצרת בהקמת הפרויקט.",
       ].join("\n"),
+    );
+    process.exit(2);
+  }
+  if (url.includes("[YOUR-DATABASE-PASSWORD]")) {
+    console.error(
+      [
+        "מחרוזת החיבור ב-.env.local עדיין מכילה את מציין המקום [YOUR-DATABASE-PASSWORD].",
+        "צריך להחליף אותו בסיסמת מסד הנתונים האמיתית (כולל הסוגריים המרובעים).",
+        "",
+        "שכחת את הסיסמה? Supabase -> כפתור Connect בראש הדף -> Reset database password.",
+        "יש בסיסמה את אחד התווים & # ? / @ : או רווח? צריך לקודד אותם ב-URI.",
+      ].join(BREAK),
     );
     process.exit(2);
   }
