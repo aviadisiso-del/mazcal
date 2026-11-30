@@ -1,11 +1,56 @@
-import { Stub } from "@/components/ui/Stub";
+import { Link, useParams } from "react-router";
+import { ChevronLeft } from "lucide-react";
+
+import { Page } from "@/components/ui/Page";
+import { useGroup, useGroups } from "@/lib/data/queries";
+
+import { MeetingList } from "./MeetingList";
+
+function GroupPicker() {
+  const groups = useGroups();
+
+  return (
+    <Page title="היסטוריה" description="בחר קבוצה כדי לראות ישיבות שנשמרו">
+      <ul className="overflow-hidden rounded-card border border-separator bg-surface shadow-card">
+        {(groups ?? []).map((group) => (
+          <li key={group.id}>
+            <Link
+              to={`/history/${group.system_key ?? group.id}`}
+              className="flex min-h-16 items-center gap-3 border-b border-separator px-4 transition-colors duration-150 last:border-b-0 hover:bg-surface-2"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{group.name}</span>
+              </span>
+              <ChevronLeft size={18} className="shrink-0 text-content-3" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Page>
+  );
+}
 
 export function HistoryPage() {
+  const { groupKey } = useParams();
+  const group = useGroup(groupKey);
+
+  if (!groupKey) return <GroupPicker />;
+  if (group === undefined) return null;
+
   return (
-    <Stub
-      title="היסטוריה"
-      description="כל הישיבות שנשמרו, לפי קבוצה"
-      stage="שלב 5 בתוכנית: צפייה, עריכה, שינוי שם ותאריך, מחיקה, חיפוש וייצוא אקסל מעוצב."
-    />
+    <Page
+      title={`${group.name} — היסטוריה`}
+      description="ישיבות שנשמרו"
+      actions={
+        <Link
+          to="/history"
+          className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent-soft"
+        >
+          כל הקבוצות
+        </Link>
+      }
+    >
+      <MeetingList group={group} />
+    </Page>
   );
 }
