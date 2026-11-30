@@ -15,10 +15,7 @@ import {
   type PolicyAlert,
 } from "@/domain/analysis";
 import type {
-  PersonRow,
-  GroupRow,
   PolicyRuleRow,
-  PolicyAlertHandledRow,
 } from "@/lib/supabase/database.types";
 
 export function usePolicy(): PolicySettings {

@@ -61,7 +61,6 @@ export function tryExtractDate(headerValue: string): string | null {
   // "חזרה 25/2" or "ישיבה 5/3"
   const slashDate = /(\d{1,2})[/.](\d{1,2})/.exec(clean);
   if (slashDate) {
-    const [, d, m] = slashDate;
     return null; // year is unknown, return null to ask the user
   }
 

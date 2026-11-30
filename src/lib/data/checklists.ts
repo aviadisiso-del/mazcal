@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db/local";
 import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
-import type { ChecklistRow, ChecklistItemRow, PersonRow } from "@/lib/supabase/database.types";
+import type { ChecklistRow, ChecklistItemRow } from "@/lib/supabase/database.types";
 
 export interface ChecklistView extends ChecklistRow {
   checkedCount: number;
@@ -34,7 +34,7 @@ export function useChecklists(): ChecklistView[] | undefined {
       .map((list) => {
         const listItems = itemsByList.get(list.id) ?? [];
         const relevantPeople = list.group_id
-          ? people.filter((p) => true) // group filtering done at member level
+          ? people
           : people;
 
         return {

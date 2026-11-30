@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tryExtractDate, findSimilarNames, findDuplicateMeetings, type ParsedSheet, type ParsedPerson, type ParsedMeeting } from "@/domain/excel-import";
+import { tryExtractDate, findSimilarNames, findDuplicateMeetings, type ParsedSheet } from "@/domain/excel-import";
 
 describe("tryExtractDate", () => {
   it("parses d.m.yyyy", () => {

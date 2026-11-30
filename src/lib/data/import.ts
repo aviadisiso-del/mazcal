@@ -9,10 +9,8 @@ import type {
   ImportBatchRow,
   PersonRow,
   GroupRow,
-  MeetingRow,
-  AttendanceRow,
 } from "@/lib/supabase/database.types";
-import type { ParsedSheet, ParsedPerson, ParsedMeeting, CellResult } from "@/domain/excel-import";
+import type { ParsedSheet } from "@/domain/excel-import";
 
 function newId(): string {
   return crypto.randomUUID();
@@ -240,10 +238,10 @@ export function useImportActions(): ImportActions {
         id: batchId,
         owner_id: owner,
         filename,
-        stats,
+        stats: stats as unknown as Record<string, unknown>,
         created_at: now,
         undone_at: null,
-      } satisfies ImportBatchRow);
+      } as ImportBatchRow);
 
       return { batchId, stats };
     };

@@ -2,18 +2,17 @@ import { Modal } from "@/components/ui/Modal";
 import { usePerson } from "@/lib/data/queries";
 import { usePersonRecords, usePolicy } from "@/lib/data/analysis";
 import { computePersonStats } from "@/domain/analysis";
-import { labelOf, isComing } from "@/domain/attendance";
+import { labelOf } from "@/domain/attendance";
 import { formatDate } from "@/domain/dates";
 import { isExcelLabel, LABEL_COLORS, type ExcelLabel } from "@/domain/attendance";
 
 interface PersonCardProps {
   personId: string;
-  groupId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function PersonCard({ personId, groupId, open, onOpenChange }: PersonCardProps) {
+export function PersonCard({ personId, open, onOpenChange }: PersonCardProps) {
   const person = usePerson(personId);
   const records = usePersonRecords(personId);
   const policy = usePolicy();

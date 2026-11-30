@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import { Settings, Clock, Shield, Link2, Users } from "lucide-react";
+import { Clock, Link2, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Page } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
 import { useSettings } from "@/lib/data/queries";
-import { usePolicy } from "@/lib/data/analysis";
-import { db } from "@/lib/db/local";
 import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
 import type { LateOverThresholdMode } from "@/lib/supabase/database.types";
@@ -32,7 +30,7 @@ export function SettingsPage() {
     if (!user || !settings) return;
     const mins = threshold.trim() ? Number(threshold) : null;
     if (mins !== null && (isNaN(mins) || mins < 0)) {
-      toast({ message: "ערך לא תקין", tone: "error" });
+      toast({ message: "ערך לא תקין", tone: "danger" });
       return;
     }
 

@@ -5,10 +5,9 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Page";
 import { SearchInput } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
-import { useGroupStats, useAlerts, useAnalysisActions, usePolicyRules } from "@/lib/data/analysis";
+import { useGroupStats, useAlerts, useAnalysisActions } from "@/lib/data/analysis";
 import { normalizeForSearch } from "@/lib/text";
-import { RULE_TYPE_LABEL } from "@/domain/analysis";
-import type { GroupRow, PersonRow } from "@/lib/supabase/database.types";
+import type { GroupRow } from "@/lib/supabase/database.types";
 import { usePeople } from "@/lib/data/queries";
 
 import { PersonCard } from "./PersonCard";
@@ -17,7 +16,6 @@ import { PolicyRulesPanel } from "./PolicyRulesPanel";
 export function GroupAnalytics({ group }: { group: GroupRow }) {
   const stats = useGroupStats(group.id);
   const alerts = useAlerts(group.id);
-  const rules = usePolicyRules();
   const people = usePeople();
   const actions = useAnalysisActions();
   const toast = useToast();
@@ -181,7 +179,6 @@ export function GroupAnalytics({ group }: { group: GroupRow }) {
       {selectedPerson && (
         <PersonCard
           personId={selectedPerson}
-          groupId={group.id}
           open={Boolean(selectedPerson)}
           onOpenChange={(open) => { if (!open) setSelectedPerson(null); }}
         />

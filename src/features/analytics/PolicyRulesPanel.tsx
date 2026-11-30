@@ -24,7 +24,7 @@ export function PolicyRulesPanel() {
       title: "מחיקת כלל",
       message: "הכלל יימחק לצמיתות.",
       confirmLabel: "מחק",
-      danger: true,
+      destructive: true,
     });
     if (!ok) return;
     await actions.deleteRule(id);

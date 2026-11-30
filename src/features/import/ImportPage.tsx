@@ -1,16 +1,12 @@
 import { useCallback, useRef, useState } from "react";
-import { Upload, FileSpreadsheet, AlertTriangle, CheckCircle, Undo2, Trash2 } from "lucide-react";
+import { Upload, FileSpreadsheet, AlertTriangle, CheckCircle, Undo2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
-import { Page, EmptyState } from "@/components/ui/Page";
+import { Page } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
 import { useConfirm } from "@/components/ui/Confirm";
-import { parseExcelFile, findSimilarNames, findDuplicateMeetings, type ParsedSheet, type SimilarNamePair, type UnrecognizedValue } from "@/domain/excel-import";
-import { EXCEL_LABELS, LABEL_COLORS, type ExcelLabel } from "@/domain/attendance";
+import { parseExcelFile, type ParsedSheet } from "@/domain/excel-import";
 import { useImportActions, useImportBatches, type ImportResult } from "@/lib/data/import";
-import { usePeople, useGroups } from "@/lib/data/queries";
-import { useMeetings } from "@/lib/data/history";
-import { labelChipStyle } from "@/features/attendance/statusStyle";
 
 import { ImportPreview } from "./ImportPreview";
 
@@ -69,7 +65,7 @@ export function ImportPage() {
       title: "ביטול ייבוא",
       message: "כל הישיבות שיובאו בקבוצה הזו יימחקו. לא ניתן לבטל את הפעולה.",
       confirmLabel: "בטל ייבוא",
-      danger: true,
+      destructive: true,
     });
     if (!ok) return;
     await actions.undoImport(batchId);

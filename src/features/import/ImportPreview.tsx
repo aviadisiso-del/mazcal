@@ -1,15 +1,13 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowLeftRight, Users, Calendar, FileWarning, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeftRight, Users, Calendar, FileWarning, ChevronDown, ChevronUp } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Page } from "@/components/ui/Page";
 import { useToast } from "@/components/ui/Toast";
-import { EXCEL_LABELS, LABEL_COLORS, isExcelLabel, type ExcelLabel } from "@/domain/attendance";
-import { findSimilarNames, findDuplicateMeetings, type ParsedSheet, type SimilarNamePair } from "@/domain/excel-import";
+import { LABEL_COLORS, isExcelLabel, type ExcelLabel } from "@/domain/attendance";
+import { findSimilarNames, type ParsedSheet } from "@/domain/excel-import";
 import { useImportActions, type ImportResult } from "@/lib/data/import";
 import { usePeople, useGroups } from "@/lib/data/queries";
-import { useMeetings } from "@/lib/data/history";
-import { labelChipStyle } from "@/features/attendance/statusStyle";
 
 interface ImportPreviewProps {
   sheets: ParsedSheet[];
@@ -20,7 +18,7 @@ interface ImportPreviewProps {
 
 export function ImportPreview({ sheets, filename, onCancel, onDone }: ImportPreviewProps) {
   const [importing, setImporting] = useState(false);
-  const [nameMapping, setNameMapping] = useState<Map<string, string>>(() => new Map());
+  const [nameMapping] = useState<Map<string, string>>(() => new Map());
   const [meetingSkips, setMeetingSkips] = useState<Set<string>>(() => new Set());
   const [expandedSheet, setExpandedSheet] = useState<string | null>(sheets[0]?.sheetName ?? null);
   const toast = useToast();
@@ -30,10 +28,7 @@ export function ImportPreview({ sheets, filename, onCancel, onDone }: ImportPrev
   const groups = useGroups();
 
   const existingNames = useMemo(() => people?.map((p) => p.name) ?? [], [people]);
-  const existingMeetings = useMemo(() => {
-    if (!groups) return [];
-    return []; // Will check at import time via dedup logic
-  }, [groups]);
+  void groups; // used at import time via dedup logic
 
   const similarNames = useMemo(
     () => findSimilarNames(sheets, existingNames),
@@ -84,7 +79,7 @@ export function ImportPreview({ sheets, filename, onCancel, onDone }: ImportPrev
       toast({ message: `יובאו ${result.stats.meetings} ישיבות ו-${result.stats.attendance} רשומות`, tone: "success" });
       onDone(result);
     } catch (err) {
-      toast({ message: `שגיאה: ${(err as Error).message}`, tone: "error" });
+      toast({ message: `שגיאה: ${(err as Error).message}`, tone: "danger" });
     } finally {
       setImporting(false);
     }

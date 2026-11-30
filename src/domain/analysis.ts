@@ -1,5 +1,5 @@
 import type { AttendanceEntry, PolicySettings } from "./attendance";
-import { isComing, isAbsence, isJustifiedAbsence, lateCountsAsAbsence } from "./attendance";
+import { isComing, isAbsence, isJustifiedAbsence } from "./attendance";
 import type { PolicyRuleType, PolicyWindowKind } from "@/lib/supabase/database.types";
 
 export interface AttendanceRecord {

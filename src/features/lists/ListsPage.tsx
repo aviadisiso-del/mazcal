@@ -28,7 +28,7 @@ export function ListsPage() {
       title: "מחיקת רשימה",
       message: "הרשימה תימחק לצמיתות.",
       confirmLabel: "מחק",
-      danger: true,
+      destructive: true,
     });
     if (!ok) return;
     await actions.deleteChecklist(id);
