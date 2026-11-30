@@ -1,11 +1,248 @@
-import { Stub } from "@/components/ui/Stub";
+import { useState } from "react";
+import { CheckSquare, Plus, Trash2, Copy, Square, CheckCircle } from "lucide-react";
+
+import { Button } from "@/components/ui/Button";
+import { Page, EmptyState } from "@/components/ui/Page";
+import { Modal } from "@/components/ui/Modal";
+import { SearchInput } from "@/components/ui/Field";
+import { useToast } from "@/components/ui/Toast";
+import { useConfirm } from "@/components/ui/Confirm";
+import {
+  useChecklists,
+  useChecklistPeople,
+  useChecklistActions,
+  type ChecklistView,
+} from "@/lib/data/checklists";
+import { normalizeForSearch } from "@/lib/text";
 
 export function ListsPage() {
+  const checklists = useChecklists();
+  const actions = useChecklistActions();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [selected, setSelected] = useState<ChecklistView | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+
+  const handleDelete = async (id: string) => {
+    const ok = await confirm({
+      title: "מחיקת רשימה",
+      message: "הרשימה תימחק לצמיתות.",
+      confirmLabel: "מחק",
+      danger: true,
+    });
+    if (!ok) return;
+    await actions.deleteChecklist(id);
+    toast({ message: "הרשימה נמחקה", tone: "success" });
+  };
+
   return (
-    <Stub
+    <Page
       title="רשימות מעקב"
-      description='רשימות כמו "קיבלו הודעה" או "ענו לסקר"'
-      stage='שלב 8 בתוכנית: סימון וי לכל אדם, מונה "X מתוך Y" והעתקה של מי שעוד לא.'
-    />
+      description='סימון מי "קיבל הודעה", "ענה לסקר" ועוד'
+      actions={
+        <Button size="sm" onClick={() => setShowAdd(true)}>
+          <Plus size={15} aria-hidden />
+          רשימה חדשה
+        </Button>
+      }
+    >
+      {!checklists || checklists.length === 0 ? (
+        <EmptyState
+          icon={CheckSquare}
+          title="אין רשימות"
+          description="צור רשימה חדשה כדי לעקוב אחרי מי עשה מה."
+        />
+      ) : (
+        <ul className="overflow-hidden rounded-card border border-separator bg-surface shadow-card">
+          {checklists.map((list) => (
+            <li
+              key={list.id}
+              className="flex items-center gap-3 border-b border-separator px-4 py-3 last:border-b-0"
+            >
+              <button
+                type="button"
+                onClick={() => setSelected(list)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-start"
+              >
+                <CheckSquare size={18} className="shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{list.name}</span>
+                  <span className="text-xs text-content-3">
+                    {list.checkedCount} מתוך {list.totalCount}
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDelete(list.id)}
+                className="text-content-3 hover:text-danger transition-colors"
+              >
+                <Trash2 size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {showAdd && (
+        <AddChecklistDialog open={showAdd} onOpenChange={setShowAdd} />
+      )}
+
+      {selected && (
+        <ChecklistDetail
+          checklist={selected}
+          open={Boolean(selected)}
+          onOpenChange={(open) => { if (!open) setSelected(null); }}
+        />
+      )}
+    </Page>
+  );
+}
+
+function AddChecklistDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [name, setName] = useState("");
+  const actions = useChecklistActions();
+  const toast = useToast();
+
+  const handleSave = async () => {
+    if (!name.trim()) return;
+    await actions.addChecklist(name.trim(), null);
+    toast({ message: "הרשימה נוצרה", tone: "success" });
+    onOpenChange(false);
+  };
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title="רשימה חדשה"
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>ביטול</Button>
+          <Button onClick={() => void handleSave()} disabled={!name.trim()}>צור</Button>
+        </>
+      }
+    >
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">שם הרשימה</span>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder='למשל: "קיבלו הודעה"'
+          className="rounded-field border border-separator-strong bg-bg-elevated px-3 py-2 text-sm"
+          autoFocus
+        />
+      </label>
+    </Modal>
+  );
+}
+
+function ChecklistDetail({
+  checklist,
+  open,
+  onOpenChange,
+}: {
+  checklist: ChecklistView;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const people = useChecklistPeople(checklist.id);
+  const actions = useChecklistActions();
+  const toast = useToast();
+  const [query, setQuery] = useState("");
+
+  const filtered = (() => {
+    if (!people) return undefined;
+    const needle = normalizeForSearch(query);
+    if (!needle) return people;
+    return people.filter((p) => normalizeForSearch(p.personName).includes(needle));
+  })();
+
+  const checkedCount = people?.filter((p) => p.checked).length ?? 0;
+  const unchecked = people?.filter((p) => !p.checked) ?? [];
+
+  const handleCopyUnchecked = () => {
+    const names = unchecked.map((p) => p.personName).join("\n");
+    void navigator.clipboard.writeText(names);
+    toast({ message: `${unchecked.length} שמות הועתקו`, tone: "success" });
+  };
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={checklist.name}
+      footer={
+        <div className="flex w-full items-center justify-between">
+          <span className="text-sm text-content-3">
+            {checkedCount} מתוך {people?.length ?? 0}
+          </span>
+          <div className="flex gap-2">
+            {unchecked.length > 0 && (
+              <Button variant="ghost" size="sm" onClick={handleCopyUnchecked}>
+                <Copy size={14} aria-hidden />
+                העתק חסרים
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => onOpenChange(false)}>
+              סגור
+            </Button>
+          </div>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <SearchInput value={query} onValueChange={setQuery} placeholder="חיפוש" />
+
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void actions.checkAll(checklist.id)}
+          >
+            <CheckCircle size={14} aria-hidden />
+            סמן הכל
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void actions.uncheckAll(checklist.id)}
+          >
+            <Square size={14} aria-hidden />
+            נקה הכל
+          </Button>
+        </div>
+
+        <ul className="max-h-80 overflow-y-auto">
+          {(filtered ?? []).map((person) => (
+            <li key={person.personId}>
+              <button
+                type="button"
+                onClick={() =>
+                  void actions.togglePerson(checklist.id, person.personId, !person.checked)
+                }
+                className="flex w-full items-center gap-3 py-2 text-start hover:bg-surface-2 transition-colors rounded-field px-2"
+              >
+                {person.checked ? (
+                  <CheckSquare size={18} className="shrink-0 text-accent" />
+                ) : (
+                  <Square size={18} className="shrink-0 text-content-3" />
+                )}
+                <bdi className={person.checked ? "text-content-3 line-through" : ""}>
+                  {person.personName}
+                </bdi>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Modal>
   );
 }
