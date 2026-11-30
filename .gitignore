@@ -1,0 +1,37 @@
+# תלויות
+node_modules/
+.pnp
+.pnp.js
+
+# build
+dist/
+dist-ssr/
+build/
+*.local
+
+# סודות — לא נכנסים ל-git אף פעם
+.env
+.env.*
+!.env.example
+
+# נתונים אמיתיים (שמות של אנשים) — אסור שייכנסו ל-git
+data/private/
+*.xlsx
+*.xls
+!tests/fixtures/*.synthetic.xlsx
+
+# כלי פיתוח
+coverage/
+playwright-report/
+test-results/
+.vitest/
+*.tsbuildinfo
+
+# עורכים ומערכת
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

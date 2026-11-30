@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/* ───────── גופן: רוביק, עברית ולטינית בלבד, מוגש מקומית כדי שיעבוד אופליין ───────── */
+
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("@fontsource-variable/rubik/files/rubik-hebrew-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ───────── מצב כהה: נשלט ב-data-theme על <html>, שנקבע לפני הציור הראשון ───────── */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ───────── צבעים סמנטיים ───────── */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f2f2f7;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;
+
+  --text: #1c1c1e;
+  --text-2: #5f5f66;
+  --text-3: #8a8a8f;
+
+  --separator: #d8d8dd;
+  --separator-strong: #c6c6cb;
+
+  --accent: #007aff;
+  --accent-hover: #0062cc;
+  --accent-soft: #e5f0ff;
+  --on-accent: #ffffff;
+
+  --danger: #d8372b;
+  --danger-soft: #fdeceb;
+  --warning: #c8730a;
+  --warning-soft: #fdf2e3;
+  --success: #1f8a4c;
+  --success-soft: #e6f5ec;
+
+  --overlay: rgb(0 0 0 / 0.32);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-elevated: #1c1c1e;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+
+  --text: #f5f5f7;
+  --text-2: #a1a1a8;
+  --text-3: #7c7c82;
+
+  --separator: #2f2f32;
+  --separator-strong: #48484a;
+
+  --accent: #0a84ff;
+  --accent-hover: #3a9bff;
+  --accent-soft: #10263c;
+  --on-accent: #ffffff;
+
+  --danger: #ff6961;
+  --danger-soft: #2e1413;
+  --warning: #ffb340;
+  --warning-soft: #2d2008;
+  --success: #4fd37a;
+  --success-soft: #0e2a18;
+
+  --overlay: rgb(0 0 0 / 0.56);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+/*
+ * צבעי הסטטוסים זהים לצבעי המקרא בייצוא האקסל, כדי שהאפליקציה והקובץ
+ * ייראו אותו דבר. הם קבועים בשני מצבי התצוגה, בדיוק כמו באקסל.
+ */
+:root {
+  --st-present: #92d050;
+  --st-present-fg: #000000;
+  --st-late-just: #ffff00;
+  --st-late-just-fg: #000000;
+  --st-late-unjust: #ffc000;
+  --st-late-unjust-fg: #000000;
+  --st-late-abs-just: #e26b0a;
+  --st-late-abs-just-fg: #000000;
+  --st-late-abs-unjust: #c00000;
+  --st-late-abs-unjust-fg: #ffffff;
+  --st-absent-just: #ff99cc;
+  --st-absent-just-fg: #000000;
+  --st-absent-unjust: #ff0000;
+  --st-absent-unjust-fg: #ffffff;
+  --st-leave-just: #00b0f0;
+  --st-leave-just-fg: #000000;
+  --st-leave-unjust: #7030a0;
+  --st-leave-unjust-fg: #ffffff;
+  --st-noanswer-came: #a9d08e;
+  --st-noanswer-came-fg: #000000;
+  --st-noanswer-absent: #bfbfbf;
+  --st-noanswer-absent-fg: #000000;
+}
+
+/* ───────── חיבור הצבעים ל-Tailwind (inline כדי שיעקבו אחרי מצב התצוגה) ───────── */
+
+@theme inline {
+  --font-sans: "Rubik", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+
+  --color-content: var(--text);
+  --color-content-2: var(--text-2);
+  --color-content-3: var(--text-3);
+
+  --color-separator: var(--separator);
+  --color-separator-strong: var(--separator-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+
+  --shadow-card: var(--shadow-card);
+
+  --radius-card: 1rem;
+  --radius-field: 0.75rem;
+
+  --ease-out-soft: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ───────── בסיס ───────── */
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Rubik", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    /* אין גלילה אופקית, בשום רוחב */
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  /* מספרים, טלפונים, שעות ומיילים נשארים משמאל לימין בתוך טקסט עברי */
+  [dir="ltr"],
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  bdi {
+    unicode-bidi: isolate;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* מונע זום אוטומטי בטלפון כשנוגעים בשדה */
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 1rem;
+    }
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+  }
+}
+
+@layer utilities {
+  /* שולי מסך בטוחים בטלפון עם מגרעת או סרגל ניווט */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ───────── כיבוד העדפת מערכת לצמצום אנימציות ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
