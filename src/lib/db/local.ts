@@ -8,6 +8,7 @@ import type {
   DraftRow,
   GroupMemberRow,
   GroupRow,
+  ImportBatchRow,
   MeetingRow,
   PersonRoleRow,
   PersonRow,
@@ -49,6 +50,7 @@ export class MazcalDatabase extends Dexie {
   policy_alerts_handled!: EntityTable<PolicyAlertHandledRow, "id">;
   checklists!: EntityTable<ChecklistRow, "id">;
   checklist_items!: Dexie.Table<ChecklistItemRow, [string, string]>;
+  import_batches!: EntityTable<ImportBatchRow, "id">;
 
   outbox!: EntityTable<OutboxEntry, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
@@ -59,6 +61,7 @@ export class MazcalDatabase extends Dexie {
     const stores: Record<string, string> = {
       outbox: "++seq, table, createdAt",
       meta: "key",
+      import_batches: "id, owner_id, created_at, undone_at",
     };
     for (const def of Object.values(SYNCED_TABLES)) {
       stores[def.name] = def.dexie;
