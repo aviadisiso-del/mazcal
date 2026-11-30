@@ -2,12 +2,17 @@ import { Link } from "react-router";
 import { ChevronLeft } from "lucide-react";
 
 import { SECONDARY_NAV } from "@/app/navigation";
+import { AccountCard } from "@/components/AccountCard";
+import { Card } from "@/components/ui/Card";
 import { Page } from "@/components/ui/Page";
 
 /** בטלפון הניווט התחתון מכיל חמישה פריטים; שאר המסכים נמצאים כאן. */
 export function MorePage() {
   return (
     <Page title="עוד">
+      <Card>
+        <AccountCard />
+      </Card>
       <ul className="overflow-hidden rounded-card border border-separator bg-surface shadow-card">
         {SECONDARY_NAV.map((item, index) => {
           const Icon = item.icon;

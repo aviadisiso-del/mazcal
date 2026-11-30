@@ -1,4 +1,5 @@
 import { DESKTOP_NAV } from "@/app/navigation";
+import { AccountCard } from "@/components/AccountCard";
 import { SyncStatus } from "@/components/SyncStatus";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -31,6 +32,7 @@ export function Sidebar() {
       </nav>
 
       <div className="flex flex-col items-start gap-3 border-t border-separator px-4 py-4">
+        <AccountCard />
         <SyncStatus />
         <ThemeToggle />
       </div>

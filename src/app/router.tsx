@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 
-import { AppShell } from "@/components/layout/AppShell";
+import { ProtectedLayout } from "@/app/ProtectedLayout";
+import { SignInPage } from "@/features/auth/SignInPage";
 import { AnalyticsPage } from "@/features/analytics/AnalyticsPage";
 import { AttendancePage } from "@/features/attendance/AttendancePage";
 import { GroupsPage } from "@/features/groups/GroupsPage";
@@ -15,9 +16,10 @@ import { PeoplePage } from "@/features/people/PeoplePage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 
 export const router = createBrowserRouter([
+  { path: "/sign-in", Component: SignInPage },
   {
     path: "/",
-    Component: AppShell,
+    Component: ProtectedLayout,
     children: [
       { index: true, Component: HomePage },
       { path: "attendance", Component: AttendancePage },
