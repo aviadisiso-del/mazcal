@@ -90,8 +90,8 @@ export function sortRoles(roles: readonly string[]): RoleInfo[] {
 }
 
 export interface SortablePerson {
-  /** סדר ידני שנקבע בגרירה */
-  sortOrder: number;
+  /** סדר ידני שנקבע בגרירה. אותו שם כמו בעמודה במסד, בלי שכבת תרגום. */
+  sort_order: number;
   roles: readonly string[];
 }
 
@@ -102,7 +102,7 @@ export interface SortablePerson {
 export function comparePeople(a: SortablePerson, b: SortablePerson): number {
   const rankDiff = seniorityRank(a.roles) - seniorityRank(b.roles);
   if (rankDiff !== 0) return rankDiff;
-  return a.sortOrder - b.sortOrder;
+  return a.sort_order - b.sort_order;
 }
 
 export function sortPeople<T extends SortablePerson>(people: readonly T[]): T[] {

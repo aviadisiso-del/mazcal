@@ -75,11 +75,11 @@ describe("sortRoles", () => {
 
 describe("מיון אנשים", () => {
   const people = [
-    { id: "a", sortOrder: 3, roles: [] as string[] },
-    { id: "b", sortOrder: 1, roles: ["comptroller"] },
-    { id: "c", sortOrder: 2, roles: ["chair"] },
-    { id: "d", sortOrder: 0, roles: [] as string[] },
-    { id: "e", sortOrder: 5, roles: ["secretary_general", "comptroller"] },
+    { id: "a", sort_order: 3, roles: [] as string[] },
+    { id: "b", sort_order: 1, roles: ["comptroller"] },
+    { id: "c", sort_order: 2, roles: ["chair"] },
+    { id: "d", sort_order: 0, roles: [] as string[] },
+    { id: "e", sort_order: 5, roles: ["secretary_general", "comptroller"] },
   ];
 
   it("בעלי תפקידים לפי בכירות, ואחריהם הנציגים לפי הסדר הידני", () => {
@@ -88,8 +88,8 @@ describe("מיון אנשים", () => {
 
   it("באותה דרגה — לפי הסדר הידני", () => {
     const sameRank = [
-      { id: "x", sortOrder: 9, roles: ["chair"] },
-      { id: "y", sortOrder: 2, roles: ["chair"] },
+      { id: "x", sort_order: 9, roles: ["chair"] },
+      { id: "y", sort_order: 2, roles: ["chair"] },
     ];
     expect(sortPeople(sameRank).map((p) => p.id)).toEqual(["y", "x"]);
   });
@@ -101,8 +101,8 @@ describe("מיון אנשים", () => {
   });
 
   it("comparePeople מחזיר אפס לשני אנשים שווים לגמרי במיון", () => {
-    const a = { sortOrder: 4, roles: ["chair"] };
-    const b = { sortOrder: 4, roles: ["chair"] };
+    const a = { sort_order: 4, roles: ["chair"] };
+    const b = { sort_order: 4, roles: ["chair"] };
     expect(comparePeople(a, b)).toBe(0);
   });
 });

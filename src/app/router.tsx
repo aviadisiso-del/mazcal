@@ -1,41 +1,94 @@
 import { createBrowserRouter } from "react-router";
 
 import { ProtectedLayout } from "@/app/ProtectedLayout";
-import { SignInPage } from "@/features/auth/SignInPage";
-import { AnalyticsPage } from "@/features/analytics/AnalyticsPage";
-import { AttendancePage } from "@/features/attendance/AttendancePage";
-import { GroupsPage } from "@/features/groups/GroupsPage";
-import { GuidePage } from "@/features/guide/GuidePage";
-import { HistoryPage } from "@/features/history/HistoryPage";
 import { HomePage } from "@/features/home/HomePage";
-import { ImportPage } from "@/features/import/ImportPage";
-import { ListsPage } from "@/features/lists/ListsPage";
-import { MorePage } from "@/features/more/MorePage";
-import { NotFoundPage } from "@/features/notFound/NotFoundPage";
-import { PeoplePage } from "@/features/people/PeoplePage";
-import { SettingsPage } from "@/features/settings/SettingsPage";
 
+/**
+ * כל מסך נטען רק כשנכנסים אליו, כדי שהפתיחה הראשונה בטלפון תהיה קלה.
+ * מסך הבית נטען מראש, כי הוא תמיד הראשון.
+ */
 export const router = createBrowserRouter([
-  { path: "/sign-in", Component: SignInPage },
+  {
+    path: "/sign-in",
+    lazy: async () => ({ Component: (await import("@/features/auth/SignInPage")).SignInPage }),
+  },
   {
     path: "/",
     Component: ProtectedLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: "attendance", Component: AttendancePage },
-      { path: "attendance/:groupKey", Component: AttendancePage },
-      { path: "people", Component: PeoplePage },
-      { path: "groups", Component: GroupsPage },
-      { path: "history", Component: HistoryPage },
-      { path: "history/:groupKey", Component: HistoryPage },
-      { path: "analytics", Component: AnalyticsPage },
-      { path: "analytics/person/:personId", Component: AnalyticsPage },
-      { path: "lists", Component: ListsPage },
-      { path: "import", Component: ImportPage },
-      { path: "settings", Component: SettingsPage },
-      { path: "guide", Component: GuidePage },
-      { path: "more", Component: MorePage },
-      { path: "*", Component: NotFoundPage },
+      {
+        path: "attendance",
+        lazy: async () => ({
+          Component: (await import("@/features/attendance/AttendancePage")).AttendancePage,
+        }),
+      },
+      {
+        path: "attendance/:groupKey",
+        lazy: async () => ({
+          Component: (await import("@/features/attendance/AttendancePage")).AttendancePage,
+        }),
+      },
+      {
+        path: "people",
+        lazy: async () => ({ Component: (await import("@/features/people/PeoplePage")).PeoplePage }),
+      },
+      {
+        path: "groups",
+        lazy: async () => ({ Component: (await import("@/features/groups/GroupsPage")).GroupsPage }),
+      },
+      {
+        path: "history",
+        lazy: async () => ({
+          Component: (await import("@/features/history/HistoryPage")).HistoryPage,
+        }),
+      },
+      {
+        path: "history/:groupKey",
+        lazy: async () => ({
+          Component: (await import("@/features/history/HistoryPage")).HistoryPage,
+        }),
+      },
+      {
+        path: "analytics",
+        lazy: async () => ({
+          Component: (await import("@/features/analytics/AnalyticsPage")).AnalyticsPage,
+        }),
+      },
+      {
+        path: "analytics/person/:personId",
+        lazy: async () => ({
+          Component: (await import("@/features/analytics/AnalyticsPage")).AnalyticsPage,
+        }),
+      },
+      {
+        path: "lists",
+        lazy: async () => ({ Component: (await import("@/features/lists/ListsPage")).ListsPage }),
+      },
+      {
+        path: "import",
+        lazy: async () => ({ Component: (await import("@/features/import/ImportPage")).ImportPage }),
+      },
+      {
+        path: "settings",
+        lazy: async () => ({
+          Component: (await import("@/features/settings/SettingsPage")).SettingsPage,
+        }),
+      },
+      {
+        path: "guide",
+        lazy: async () => ({ Component: (await import("@/features/guide/GuidePage")).GuidePage }),
+      },
+      {
+        path: "more",
+        lazy: async () => ({ Component: (await import("@/features/more/MorePage")).MorePage }),
+      },
+      {
+        path: "*",
+        lazy: async () => ({
+          Component: (await import("@/features/notFound/NotFoundPage")).NotFoundPage,
+        }),
+      },
     ],
   },
 ]);

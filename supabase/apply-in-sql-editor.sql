@@ -19,6 +19,9 @@ begin
   if exists (select 1 from public.schema_migrations where version = '20261130120000_core_schema.sql') then
     raise exception 'המיגרציה % כבר הוחלה. אין מה לעשות.', '20261130120000_core_schema.sql';
   end if;
+  if exists (select 1 from public.schema_migrations where version = '20261130200000_realtime.sql') then
+    raise exception 'המיגרציה % כבר הוחלה. אין מה לעשות.', '20261130200000_realtime.sql';
+  end if;
 end
 $guard$;
 
@@ -816,8 +819,40 @@ alter default privileges in schema public revoke all on functions from anon;
 revoke all on function public.sync_auto_memberships(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 
+
+-- ═══ 20261130200000_realtime.sql ═══
+
+-- סנכרון בזמן אמת בין המכשירים.
+-- Supabase משדר שינויים רק מטבלאות שנוספו לפרסום הזה, וה-RLS ממשיך לחול:
+-- כל מכשיר מקבל אך ורק שינויים בשורות שמותר לו לראות.
+
+do $do$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'settings', 'people', 'person_roles', 'groups', 'group_members',
+    'meetings', 'attendance', 'drafts', 'draft_attendance',
+    'policy_rules', 'policy_alerts_handled', 'checklists', 'checklist_items'
+  ]
+  loop
+    -- מחיקה היא רכה בכל הטבלאות האלה, ולכן די בשידור של insert ו-update.
+    if not exists (
+      select 1
+      from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end
+$do$;
+
 insert into public.schema_migrations (version)
 values
-  ('20261130120000_core_schema.sql');
+  ('20261130120000_core_schema.sql'),
+  ('20261130200000_realtime.sql');
 
 select 'הסכימה הוחלה בהצלחה. אפשר לחזור לאפליקציה.' as "תוצאה";

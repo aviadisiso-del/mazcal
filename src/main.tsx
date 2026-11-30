@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 
 import { router } from "@/app/router";
+import { ConfirmProvider } from "@/components/ui/Confirm";
+import { ToastProvider } from "@/components/ui/Toast";
 import { AuthProvider } from "@/lib/auth";
+import { SyncProvider } from "@/lib/sync/SyncProvider";
 import { ThemeProvider } from "@/lib/theme";
 
 import "@/styles/index.css";
@@ -15,7 +18,13 @@ createRoot(container).render(
   <StrictMode>
     <ThemeProvider>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <SyncProvider>
+          <ToastProvider>
+            <ConfirmProvider>
+              <RouterProvider router={router} />
+            </ConfirmProvider>
+          </ToastProvider>
+        </SyncProvider>
       </AuthProvider>
     </ThemeProvider>
   </StrictMode>,

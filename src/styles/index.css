@@ -265,3 +265,49 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ───────── אנימציות קצרות ועדינות ───────── */
+
+@keyframes mazcal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* יריעה שנפתחת מלמטה בטלפון */
+@keyframes mazcal-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* תיבה שנפתחת במרכז במחשב; ה-translate חייב להישאר כי הוא גם ממרכז */
+@keyframes mazcal-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes mazcal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
