@@ -56,7 +56,7 @@ export const router = createBrowserRouter([
         }),
       },
       {
-        path: "analytics/person/:personId",
+        path: "analytics/:groupKey",
         lazy: async () => ({
           Component: (await import("@/features/analytics/AnalyticsPage")).AnalyticsPage,
         }),
