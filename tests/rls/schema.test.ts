@@ -6,7 +6,15 @@
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { asUser, cleanupTestUsers, createClient, createTestUser, expectDenied, hasDb } from "./helpers";
+import {
+  asUser,
+  cleanupStaleTestUsers,
+  cleanupTestUsers,
+  createClient,
+  createTestUser,
+  expectDenied,
+  hasDb,
+} from "./helpers";
 
 describe.skipIf(!hasDb)("התנהגות הסכימה", () => {
   let db: pg.Client;
@@ -47,7 +55,7 @@ describe.skipIf(!hasDb)("התנהגות הסכימה", () => {
   beforeAll(async () => {
     db = createClient();
     await db.connect();
-    await cleanupTestUsers(db);
+    await cleanupStaleTestUsers(db);
     user = await createTestUser(db, "schema");
   }, 60_000);
 

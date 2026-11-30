@@ -11,7 +11,15 @@
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { asUser, cleanupTestUsers, createClient, createTestUser, expectDenied, hasDb } from "./helpers";
+import {
+  asUser,
+  cleanupStaleTestUsers,
+  cleanupTestUsers,
+  createClient,
+  createTestUser,
+  expectDenied,
+  hasDb,
+} from "./helpers";
 
 describe.skipIf(!hasDb)("הרשאות מסד הנתונים", () => {
   let db: pg.Client;
@@ -21,7 +29,7 @@ describe.skipIf(!hasDb)("הרשאות מסד הנתונים", () => {
   beforeAll(async () => {
     db = createClient();
     await db.connect();
-    await cleanupTestUsers(db);
+    await cleanupStaleTestUsers(db);
     alice = await createTestUser(db, "alice");
     bob = await createTestUser(db, "bob");
   }, 60_000);
@@ -134,12 +142,18 @@ describe.skipIf(!hasDb)("הרשאות מסד הנתונים", () => {
       );
       expect(seen.rows.length).toBeGreaterThan(0);
 
-      const updateCode = await expectDenied(() =>
-        asUser(db, bob, (c) =>
-          c.query("update public.people set name = $1 where owner_id = $2", ["שונה", alice]),
-        ),
+      // ב-RLS, עדכון שאין עליו הרשאה אינו זורק שגיאה: השורות פשוט אינן
+      // גלויות לעדכון, ולכן אף שורה לא משתנה. זה מה שחשוב להוכיח.
+      const before = seen.rows.map((r) => r.name);
+      const attempt = await asUser(db, bob, (c) =>
+        c.query("update public.people set name = $1 where owner_id = $2", ["שונה", alice]),
       );
-      expect(updateCode).toBe("42501");
+      expect(attempt.rowCount).toBe(0);
+
+      const after = await asUser(db, alice, (c) =>
+        c.query("select name from public.people where owner_id = $1", [alice]),
+      );
+      expect(after.rows.map((r) => r.name)).toEqual(before);
 
       const insertCode = await expectDenied(() =>
         asUser(db, bob, (c) =>
