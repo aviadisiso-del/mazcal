@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { MessageSquarePlus, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Clock, MessageSquarePlus, X } from "lucide-react";
 
 import { NoRoleChip, RoleChip } from "@/components/RoleChip";
 import { cn } from "@/lib/cn";
@@ -57,6 +57,39 @@ function ChoiceButton({
       style={active ? { backgroundColor: color ?? "var(--accent)" } : undefined}
     >
       {children}
+    </button>
+  );
+}
+
+function TimePickerField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string | null;
+  onChange: (value: string | null) => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <button
+      type="button"
+      onClick={() => ref.current?.showPicker?.()}
+      className="relative flex flex-1 items-center gap-2 rounded-lg border border-separator-strong bg-bg-elevated px-3 py-2 text-sm transition-colors hover:border-accent hover:bg-surface-2"
+    >
+      <Clock size={16} className="shrink-0 text-content-3" aria-hidden />
+      <span className="text-content-2">{label}</span>
+      <span className={`ms-auto tabular-nums ${value ? "text-content font-medium" : "text-content-3"}`}>
+        {value?.slice(0, 5) ?? "——:——"}
+      </span>
+      <input
+        ref={ref}
+        type="time"
+        value={(value ?? "").slice(0, 5)}
+        onChange={(e) => onChange(e.target.value || null)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        aria-label={label}
+      />
     </button>
   );
 }
@@ -155,19 +188,11 @@ export function AttendanceRow({
         entry.status === "no_answer") && (
         <div className="flex flex-wrap items-center gap-2 rounded-field bg-surface-2 px-2.5 py-2">
           {(entry.status === "late" || entry.status === "early_leave") && (
-            <label className="flex flex-1 items-center gap-2 text-sm text-content-2">
-              <span className="shrink-0">
-                {entry.status === "late" ? "שעת הגעה" : "שעת יציאה"}
-              </span>
-              <input
-                type="time"
-                value={(entry.leave_time ?? "").slice(0, 5)}
-                onChange={(event) =>
-                  onChange({ ...entry, leave_time: event.target.value || null })
-                }
-                className="ltr min-h-10 flex-1 rounded-lg border border-separator-strong bg-bg-elevated px-3 py-1.5 text-base tabular-nums"
-              />
-            </label>
+            <TimePickerField
+              label={entry.status === "late" ? "שעת הגעה" : "שעת יציאה"}
+              value={entry.leave_time ?? null}
+              onChange={(val) => onChange({ ...entry, leave_time: val })}
+            />
           )}
 
           {entry.status === "no_answer" ? (
