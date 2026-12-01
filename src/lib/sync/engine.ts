@@ -240,8 +240,10 @@ class SyncEngine {
 
       if (error) {
         if (isNetworkError(error)) throw error;
+        // שגיאה מהשרת לא תתוקן מעצמה בניסיון נוסף, לכן מסמנים מיד ככישלון
+        // שמוצג עם ההודעה, ולא מציפים את השרת בבקשות חוזרות.
         await db.outbox.update(entry.seq as number, {
-          attempts: entry.attempts + 1,
+          attempts: MAX_ATTEMPTS,
           lastError: error.message,
         });
         continue;
