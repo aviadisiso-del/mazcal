@@ -19,10 +19,13 @@ import type {
 
 import { SYNCED_TABLES, type SyncedTableName } from "./tables";
 
+/** טבלאות שנשלחות לשרת דרך התור, בלי להתסנכרן חזרה. */
+export type OutboxTable = SyncedTableName | "import_batches";
+
 /** פעולה שממתינה להעלאה לשרת. נשמרת בסדר שבו בוצעה. */
 export interface OutboxEntry {
   seq?: number;
-  table: SyncedTableName;
+  table: OutboxTable;
   /** השורה המלאה כפי שהיא אמורה להיראות אחרי הפעולה */
   row: Record<string, unknown>;
   createdAt: number;
@@ -81,6 +84,6 @@ export class MazcalDatabase extends Dexie {
 export const db = new MazcalDatabase();
 
 /** גישה לטבלה לפי שם, עם טיפוס רופף — לשימוש מנוע הסנכרון בלבד. */
-export function tableOf(name: SyncedTableName): Dexie.Table<Record<string, unknown>, unknown> {
+export function tableOf(name: OutboxTable): Dexie.Table<Record<string, unknown>, unknown> {
   return db.table(name) as unknown as Dexie.Table<Record<string, unknown>, unknown>;
 }

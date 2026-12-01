@@ -234,14 +234,14 @@ export function useImportActions(): ImportActions {
       if (newAttendance.length) await sync.mutateMany("attendance", newAttendance);
 
       // Write import batch record
-      await db.table("import_batches").put({
+      await sync.putPlain("import_batches", [{
         id: batchId,
         owner_id: owner,
         filename,
         stats: stats as unknown as Record<string, unknown>,
         created_at: now,
         undone_at: null,
-      } as ImportBatchRow);
+      }]);
 
       return { batchId, stats };
     };
@@ -261,7 +261,7 @@ export function useImportActions(): ImportActions {
       // Mark batch as undone
       const batch = await db.table("import_batches").get(batchId) as ImportBatchRow | undefined;
       if (batch) {
-        await db.table("import_batches").put({ ...batch, undone_at: now });
+        await sync.putPlain("import_batches", [{ ...batch, undone_at: now } as unknown as Record<string, unknown>]);
       }
     };
 

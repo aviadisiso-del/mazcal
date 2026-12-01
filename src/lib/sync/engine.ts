@@ -1,8 +1,11 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 
-import { db, tableOf, type OutboxEntry } from "@/lib/db/local";
+import { db, tableOf, type OutboxEntry, type OutboxTable } from "@/lib/db/local";
 import { SYNCED_TABLE_NAMES, onConflictOf, type SyncedTableName } from "@/lib/db/tables";
 import { getSupabase } from "@/lib/supabase/client";
+
+/** טבלאות שמועלות בלבד: אין להן עמודת updated_at ולכן לא מתמשכות חזרה. */
+const UPLOAD_ONLY_CONFLICT: Partial<Record<OutboxTable, string>> = { import_batches: "id" };
 
 export type SyncState = "starting" | "idle" | "syncing" | "offline" | "error";
 
@@ -94,7 +97,18 @@ class SyncEngine {
 
     await this.refreshCounts();
     this.listenToRealtime(ownerId);
+    await this.requeueImportBatches();
     await this.sync();
+  }
+
+  /** רשומות הייבוא נשמרו מקומית בלבד, ולכן מיזוגים שלהן נכשלו בשרת. מעלים אותן פעם אחת. */
+  private async requeueImportBatches(): Promise<void> {
+    const flag = "requeued:import_batches";
+    if (await db.meta.get(flag)) return;
+    const rows = (await db.import_batches.toArray()) as unknown as Record<string, unknown>[];
+    if (rows.length > 0) await this.putPlain("import_batches", rows);
+    await db.meta.put({ key: flag, value: "1" });
+    await this.retryFailed();
   }
 
   async stop(): Promise<void> {
@@ -227,14 +241,18 @@ class SyncEngine {
 
   private async drainOutbox(): Promise<void> {
     const supabase = getSupabase();
-    const entries = await db.outbox.orderBy("seq").toArray();
+    const entries = (await db.outbox.orderBy("seq").toArray()).sort(
+      (a, b) => Number(a.table !== "import_batches") - Number(b.table !== "import_batches"),
+    );
 
     for (const entry of entries) {
       if (entry.attempts >= MAX_ATTEMPTS) continue;
 
       const { data, error } = await supabase
         .from(entry.table)
-        .upsert(entry.row as never, { onConflict: onConflictOf(entry.table) })
+        .upsert(entry.row as never, {
+          onConflict: UPLOAD_ONLY_CONFLICT[entry.table] ?? onConflictOf(entry.table as SyncedTableName),
+        })
         .select()
         .maybeSingle();
 
@@ -264,6 +282,19 @@ class SyncEngine {
   /** כותב מקומית מיד, ומעלה לשרת כשאפשר. */
   async mutate(table: SyncedTableName, row: Record<string, unknown>): Promise<void> {
     await this.mutateMany(table, [row]);
+  }
+
+  /** שומר שורות כמו שהן, בלי חותמות זמן, ומעלה לשרת דרך התור. */
+  async putPlain(table: OutboxTable, rows: Record<string, unknown>[]): Promise<void> {
+    if (rows.length === 0) return;
+    await db.transaction("rw", tableOf(table), db.outbox, async () => {
+      await tableOf(table).bulkPut(rows);
+      await db.outbox.bulkAdd(
+        rows.map((row) => ({ table, row, createdAt: Date.now(), attempts: 0 }) satisfies OutboxEntry),
+      );
+    });
+    await this.refreshCounts();
+    void this.sync();
   }
 
   /** כמה שורות בבת אחת. */
