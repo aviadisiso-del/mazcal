@@ -235,10 +235,10 @@ export function isExcelLabel(value: string): value is ExcelLabel {
 export type MissingField = "late_minutes" | "leave_time" | "justified" | "arrived";
 
 export const MISSING_FIELD_LABEL: Record<MissingField, string> = {
-  late_minutes: "דקות איחור",
-  leave_time: "שעת יציאה",
-  justified: "מוצדק או לא מוצדק",
-  arrived: "הגיע בפועל או לא",
+  late_minutes: "שעת הגעה",
+  leave_time: "שעה",
+  justified: "מוצדק/ת או לא",
+  arrived: "הגיע/ה בפועל או לא",
 };
 
 /**
@@ -251,9 +251,7 @@ export function missingFields(entry: AttendanceEntry): MissingField[] {
 
   switch (entry.status) {
     case "late":
-      if (!imported && (entry.late_minutes === null || entry.late_minutes === undefined)) {
-        missing.push("late_minutes");
-      }
+      if (!imported && !entry.leave_time) missing.push("late_minutes");
       if (entry.justified === null || entry.justified === undefined) missing.push("justified");
       break;
 
