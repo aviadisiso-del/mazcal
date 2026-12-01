@@ -6,6 +6,8 @@ import {
   type ExcelLabel,
   type PolicySettings,
 } from "./attendance";
+import { formatDate } from "./dates";
+import { sortPeople, type SortablePerson } from "@/domain/roles";
 import type { MeetingRow, PersonRow } from "@/lib/supabase/database.types";
 
 export interface ExportMeeting {
@@ -19,7 +21,8 @@ export interface ExportMeeting {
 export interface ExportData {
   groupName: string;
   meetings: ExportMeeting[];
-  people: PersonRow[];
+  /** People with roles, for sort order. */
+  people: Array<PersonRow & SortablePerson>;
   policy: PolicySettings;
 }
 
@@ -34,17 +37,31 @@ export async function exportHistoryToExcel(data: ExportData): Promise<Blob> {
     return new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   }
 
-  const sortedMeetings = [...meetings].sort(
-    (a, b) => a.meeting.date.localeCompare(b.meeting.date) || a.meeting.created_at.localeCompare(b.meeting.created_at),
-  );
+  // Sort meetings by date ascending (oldest first → nearest the name column).
+  // Meetings without a date are sorted last, then by creation time.
+  const sortedMeetings = [...meetings].sort((a, b) => {
+    const da = a.meeting.date;
+    const db = b.meeting.date;
+    if (!da && !db) return a.meeting.created_at.localeCompare(b.meeting.created_at);
+    if (!da) return 1;
+    if (!db) return -1;
+    return da.localeCompare(db) || a.meeting.created_at.localeCompare(b.meeting.created_at);
+  });
 
-  // Header row: "שם" + meeting names
+  // Sort people by role seniority then manual order, same as attendance screen.
+  const sortedPeople = sortPeople(people);
+
+  // Header row: "שם" + "meeting name\ndate"
   const headerRow = sheet.addRow([
     "שם",
-    ...sortedMeetings.map((m) => m.meeting.name),
+    ...sortedMeetings.map((m) => {
+      const date = m.meeting.date ? formatDate(m.meeting.date) : "";
+      return date ? `${m.meeting.name}\n${date}` : m.meeting.name;
+    }),
   ]);
   headerRow.font = { bold: true, name: "Rubik", size: 11 };
-  headerRow.alignment = { horizontal: "center", vertical: "middle" };
+  headerRow.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+  headerRow.height = 36;
   sheet.getColumn(1).width = 20;
   for (let i = 2; i <= sortedMeetings.length + 1; i++) {
     sheet.getColumn(i).width = 18;
@@ -63,8 +80,8 @@ export async function exportHistoryToExcel(data: ExportData): Promise<Blob> {
     }
   }
 
-  // Data rows: one per person
-  for (const person of people) {
+  // Data rows: one per person, in role/manual order
+  for (const person of sortedPeople) {
     const personAttendance = attendanceMap.get(person.id);
     const values: string[] = [person.name];
     for (const em of sortedMeetings) {

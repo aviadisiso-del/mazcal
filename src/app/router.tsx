@@ -76,6 +76,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "merge-people",
+        lazy: async () => ({
+          Component: (await import("@/features/people/MergePeoplePage")).MergePeoplePage,
+        }),
+      },
+      {
         path: "guide",
         lazy: async () => ({ Component: (await import("@/features/guide/GuidePage")).GuidePage }),
       },

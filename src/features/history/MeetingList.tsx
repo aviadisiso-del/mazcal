@@ -81,8 +81,25 @@ export function MeetingList({ group }: MeetingListProps) {
 
     const { exportHistoryToExcel, downloadBlob } = await import("@/domain/excel-export");
     const { db } = await import("@/lib/db/local");
+    const { sortPeople } = await import("@/domain/roles");
 
-    const people = (await db.people.toArray()).filter((p) => !p.deleted_at);
+    const [allPeople, roleRows] = await Promise.all([
+      db.people.toArray(),
+      db.person_roles.toArray(),
+    ]);
+    const rolesByPerson = new Map<string, string[]>();
+    for (const row of roleRows) {
+      if (row.deleted_at) continue;
+      const list = rolesByPerson.get(row.person_id);
+      if (list) list.push(row.role);
+      else rolesByPerson.set(row.person_id, [row.role]);
+    }
+    const people = sortPeople(
+      allPeople
+        .filter((p) => !p.deleted_at)
+        .map((p) => ({ ...p, roles: rolesByPerson.get(p.id) ?? [] })),
+    );
+
     const exportMeetings = await Promise.all(
       meetings.map(async (m) => {
         const rows = await db.attendance.where("meeting_id").equals(m.id).toArray();

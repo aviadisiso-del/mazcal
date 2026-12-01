@@ -10,6 +10,7 @@ import {
 import type { Session, User } from "@supabase/supabase-js";
 
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import { sync } from "@/lib/sync/engine";
 
 interface AuthContextValue {
   session: Session | null;
@@ -71,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     setError(null);
+    await sync.reset(); // wipe local data before signing out
     const { error: signOutError } = await getSupabase().auth.signOut();
     if (signOutError) setError(signOutError.message);
   }, []);

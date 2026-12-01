@@ -27,7 +27,9 @@ export function NavLinkItem({ item, variant }: NavLinkItemProps) {
       >
         {({ isActive }) => (
           <>
-            <Icon size={23} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden />
+            <span className={cn("transition-transform duration-150", isActive && "scale-110")}>
+              <Icon size={23} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden />
+            </span>
             <span>{item.label}</span>
           </>
         )}

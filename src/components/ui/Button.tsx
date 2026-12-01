@@ -36,8 +36,9 @@ export function Button({
     <button
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-full font-medium",
-        "transition-[background-color,color,filter] duration-150 ease-out-soft",
-        "disabled:opacity-45 disabled:hover:bg-inherit",
+        "transition-[background-color,color,filter,transform] duration-150 ease-out-soft",
+        "active:scale-[0.96] motion-safe:active:scale-[0.96]",
+        "disabled:opacity-45 disabled:hover:bg-inherit disabled:active:scale-100",
         VARIANTS[variant],
         SIZES[size],
         className,

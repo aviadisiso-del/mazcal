@@ -1,4 +1,4 @@
-import { Outlet, ScrollRestoration } from "react-router";
+import { Outlet, ScrollRestoration, useLocation } from "react-router";
 
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 
@@ -8,6 +8,8 @@ import { Sidebar } from "./Sidebar";
 import { SiteFooter } from "./SiteFooter";
 
 export function AppShell() {
+  const { pathname } = useLocation();
+
   return (
     <div className="min-h-dvh bg-bg text-content">
       <a
@@ -21,7 +23,11 @@ export function AppShell() {
       <MobileHeader />
 
       <div className="md:ms-64">
-        <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-4 pb-24 md:px-8 md:pt-8 md:pb-10">
+        <main
+          id="main"
+          key={pathname}
+          className="mx-auto w-full max-w-5xl px-4 pt-4 pb-24 md:px-8 md:pt-8 md:pb-10 motion-safe:animate-[mazcal-page-in_220ms_cubic-bezier(0.32,0.72,0,1)]"
+        >
           <Outlet />
         </main>
         <SiteFooter className="mb-20 md:mb-0" />

@@ -97,9 +97,21 @@ export function MeetingDetail({ meeting, open, onOpenChange, onDeleted }: Meetin
   };
 
   const handleExport = async () => {
-    const { exportHistoryToExcel, downloadBlob } = await import("@/domain/excel-export");
-    const people = await (await import("@/lib/db/local")).db.people.toArray();
-    const activePeople = people.filter((p) => !p.deleted_at);
+    const [{ exportHistoryToExcel, downloadBlob }, { db }] = await Promise.all([
+      import("@/domain/excel-export"),
+      import("@/lib/db/local"),
+    ]);
+    const [allPeople, roleRows] = await Promise.all([db.people.toArray(), db.person_roles.toArray()]);
+    const rolesByPerson = new Map<string, string[]>();
+    for (const r of roleRows) {
+      if (r.deleted_at) continue;
+      const list = rolesByPerson.get(r.person_id);
+      if (list) list.push(r.role);
+      else rolesByPerson.set(r.person_id, [r.role]);
+    }
+    const activePeople = allPeople
+      .filter((p) => !p.deleted_at)
+      .map((p) => ({ ...p, roles: rolesByPerson.get(p.id) ?? [] }));
 
     const blob = await exportHistoryToExcel({
       groupName: meeting.name,

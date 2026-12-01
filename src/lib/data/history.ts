@@ -36,7 +36,11 @@ export function useMeetings(groupId: string | undefined): MeetingView[] | undefi
 
     return meetings
       .map((m, i) => ({ ...m, attendanceCount: counts[i] ?? 0, groupName }))
-      .sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at));
+      .sort((a, b) => {
+        const da = a.date ?? "";
+        const db_ = b.date ?? "";
+        return db_.localeCompare(da) || b.created_at.localeCompare(a.created_at);
+      });
   }, [groupId]);
 }
 

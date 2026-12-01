@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useConfirm } from "@/components/ui/Confirm";
 import { cn } from "@/lib/cn";
 import { todayIso } from "@/domain/dates";
+import { ComingCounter } from "./ComingCounter";
 import {
   DEFAULT_POLICY,
   STATUS_LABEL,
@@ -204,12 +205,8 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
   return (
     <div className="flex flex-col gap-3">
       {/* מונה חי */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-separator bg-surface px-4 py-3 shadow-card">
-        <p className="text-sm text-content-2">
-          מגיעים{" "}
-          <span className="text-lg font-bold text-content tabular-nums">{comingCount}</span> מתוך{" "}
-          <span className="font-semibold text-content tabular-nums">{members.length}</span>
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ComingCounter coming={comingCount} total={members.length} />
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={() => void handleMarkAllPresent()}>
             <CheckCheck size={15} aria-hidden />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Clock, Link2, Users } from "lucide-react";
+import { Clock, Link2, Merge, Users } from "lucide-react";
+import { Link } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 import { Page } from "@/components/ui/Page";
@@ -109,6 +110,21 @@ export function SettingsPage() {
           <p className="mt-2 text-sm text-content-3">
             יתווסף בגרסה הבאה עם security-definer RPCs.
           </p>
+        </section>
+
+        {/* Tools */}
+        <section className="rounded-card border border-separator bg-surface p-4 shadow-card">
+          <h3 className="mb-3 flex items-center gap-2 font-bold">
+            <Merge size={18} className="text-accent" />
+            כלים
+          </h3>
+          <Link
+            to="/merge-people"
+            className="flex min-h-10 items-center gap-2 rounded-card border border-separator bg-surface-2 px-3 py-2 text-sm font-medium hover:bg-surface-3 transition-colors"
+          >
+            <Merge size={16} className="text-content-2" />
+            מיזוג אנשים כפולים
+          </Link>
         </section>
 
         {/* Account info */}

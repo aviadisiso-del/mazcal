@@ -14,7 +14,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!userId) {
-      void sync.reset();
+      // stop without wiping — a token refresh temporarily sets userId null and
+      // wiping here would erase all locally-saved data before Supabase confirms it.
+      // Explicit sign-out calls sync.reset() via auth.signOut().
+      void sync.stop();
       return;
     }
     void sync.start(userId);

@@ -9,6 +9,7 @@ import {
   type AttendanceEntry,
   type ExcelLabel,
 } from "@/domain/attendance";
+import type { ExportData } from "@/domain/excel-export";
 
 describe("Excel export round-trip", () => {
   it("every label survives entryFromLabel → labelOf", () => {
@@ -66,5 +67,26 @@ describe("Excel export round-trip", () => {
     expect(entry.source_label).toBe("איחור (חיסור לא מוצדק)");
     const label = labelOf(entry, DEFAULT_POLICY);
     expect(label).toBe("איחור (חיסור לא מוצדק)");
+  });
+});
+
+describe("ExportData types", () => {
+  it("ExportData accepts people with roles", () => {
+    // Compile-time check: ExportData.people must include sort_order and roles
+    const data: ExportData = {
+      groupName: "test",
+      meetings: [],
+      people: [
+        {
+          id: "1", owner_id: "o", name: "אבי",
+          sort_order: 0, roles: [],
+          phone: null, created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z", client_updated_at: "2026-01-01T00:00:00Z",
+          deleted_at: null,
+        },
+      ],
+      policy: DEFAULT_POLICY,
+    };
+    expect(data.people[0]!.name).toBe("אבי");
   });
 });

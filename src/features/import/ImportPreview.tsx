@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, Users, Calendar, FileWarning, ChevronDown, ChevronUp } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -18,8 +18,16 @@ interface ImportPreviewProps {
 
 export function ImportPreview({ sheets, filename, onCancel, onDone }: ImportPreviewProps) {
   const [importing, setImporting] = useState(false);
-  const [nameMapping] = useState<Map<string, string>>(() => new Map());
+  const [nameMapping, setNameMapping] = useState<Map<string, string>>(() => new Map());
   const [meetingSkips, setMeetingSkips] = useState<Set<string>>(() => new Set());
+  // "merge" = treat as same person; "separate" = keep as different people
+  const [decisions, setDecisions] = useState<Map<string, "merge" | "separate">>(() => {
+    try {
+      const stored = localStorage.getItem("mazcal:name-decisions");
+      if (stored) return new Map(JSON.parse(stored) as [string, "merge" | "separate"][]);
+    } catch {}
+    return new Map();
+  });
   const [expandedSheet, setExpandedSheet] = useState<string | null>(sheets[0]?.sheetName ?? null);
   const toast = useToast();
   const actions = useImportActions();
@@ -34,6 +42,27 @@ export function ImportPreview({ sheets, filename, onCancel, onDone }: ImportPrev
     () => findSimilarNames(sheets, existingNames),
     [sheets, existingNames],
   );
+
+  // Whenever decisions change, persist them and rebuild nameMapping
+  useEffect(() => {
+    try {
+      localStorage.setItem("mazcal:name-decisions", JSON.stringify([...decisions]));
+    } catch {}
+    const next = new Map<string, string>();
+    for (const pair of similarNames) {
+      const key = [pair.name1, pair.name2].sort().join("|");
+      if (decisions.get(key) !== "merge") continue;
+      if (pair.source === "existing") {
+        // name1 is the existing person, name2 is from the import file
+        next.set(pair.name2, pair.name1);
+      } else {
+        // both from import — map name2 to name1 (first alphabetically after sort)
+        const [canonical, alias] = [pair.name1, pair.name2].sort();
+        next.set(alias!, canonical!);
+      }
+    }
+    setNameMapping(next);
+  }, [decisions, similarNames]);
 
   const allUnrecognized = useMemo(() => {
     const all: Array<{ value: string; person: string; meeting: string; sheet: string }> = [];
@@ -124,19 +153,59 @@ export function ImportPreview({ sheets, filename, onCancel, onDone }: ImportPrev
         <WarningSection
           icon={ArrowLeftRight}
           title={`${similarNames.length} שמות דומים`}
-          description="שמות שדומים לשמות קיימים או לשמות אחרים בקובץ."
+          description="האם מדובר באותו אדם?"
+          defaultOpen
         >
-          <ul className="text-sm space-y-1">
-            {similarNames.map((pair, i) => (
-              <li key={i} className="text-content-2">
-                <bdi>{pair.name1}</bdi>
-                <span className="mx-1 text-content-3">↔</span>
-                <bdi>{pair.name2}</bdi>
-                {pair.source === "existing" && (
-                  <span className="me-2 text-xs text-accent">(קיים במערכת)</span>
-                )}
-              </li>
-            ))}
+          <ul className="space-y-3">
+            {similarNames.map((pair) => {
+              const key = [pair.name1, pair.name2].sort().join("|");
+              const decision = decisions.get(key);
+              return (
+                <li key={key} className="text-sm">
+                  <div className="flex flex-wrap items-center gap-1 mb-1.5">
+                    {pair.source === "existing" ? (
+                      <>
+                        <bdi className="font-medium">{pair.name2}</bdi>
+                        <span className="text-content-3 text-xs">(מהקובץ)</span>
+                        <span className="text-content-3">↔</span>
+                        <bdi className="font-medium">{pair.name1}</bdi>
+                        <span className="text-accent text-xs">(קיים במערכת)</span>
+                      </>
+                    ) : (
+                      <>
+                        <bdi className="font-medium">{pair.name1}</bdi>
+                        <span className="text-content-3">↔</span>
+                        <bdi className="font-medium">{pair.name2}</bdi>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setDecisions((prev) => { const n = new Map(prev); n.set(key, "merge"); return n; })}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                        decision === "merge"
+                          ? "bg-accent text-white"
+                          : "bg-surface-2 text-content-2 hover:bg-accent-soft hover:text-accent"
+                      }`}
+                    >
+                      אותו אדם
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDecisions((prev) => { const n = new Map(prev); n.set(key, "separate"); return n; })}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                        decision === "separate"
+                          ? "bg-surface-3 text-content"
+                          : "bg-surface-2 text-content-2 hover:bg-surface-3 hover:text-content"
+                      }`}
+                    >
+                      אנשים שונים
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </WarningSection>
       )}
@@ -167,13 +236,15 @@ function WarningSection({
   title,
   description,
   children,
+  defaultOpen = false,
 }: {
   icon: React.ComponentType<{ size: number; className?: string }>;
   title: string;
   description: string;
   children: React.ReactNode;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="rounded-card border border-warning/30 bg-warning/5 p-4">
       <button

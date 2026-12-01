@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import {
   DndContext,
   KeyboardSensor,
@@ -14,7 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus, RotateCcw, UserPlus, Users } from "lucide-react";
+import { Merge, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/Field";
@@ -32,6 +33,7 @@ export function PeoplePage() {
   const deleted = useDeletedPeople();
   const actions = useDataActions();
   const toast = useToast();
+  const navigate = useNavigate();
 
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<PersonView | null>(null);
@@ -91,10 +93,18 @@ export function PeoplePage() {
       title="אנשים"
       description={people ? `${people.length} במועצה` : undefined}
       actions={
-        <Button onClick={openNew}>
-          <Plus size={18} aria-hidden />
-          הוספה
-        </Button>
+        <>
+          {people && people.length >= 2 && (
+            <Button variant="secondary" onClick={() => navigate("/merge-people")}>
+              <Merge size={18} aria-hidden />
+              מיזוג
+            </Button>
+          )}
+          <Button onClick={openNew}>
+            <Plus size={18} aria-hidden />
+            הוספה
+          </Button>
+        </>
       }
     >
       {people && people.length > 0 && (

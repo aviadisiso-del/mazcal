@@ -83,6 +83,8 @@ class SyncEngine {
 
   async start(ownerId: string): Promise<void> {
     if (this.ownerId === ownerId) return;
+    // A different user signed in — wipe the previous user's local data first.
+    if (this.ownerId !== null) await db.wipe();
     await this.stop();
     this.ownerId = ownerId;
     this.setStatus({ state: "starting", error: null });
@@ -278,6 +280,17 @@ class SyncEngine {
       );
     });
 
+    await this.refreshCounts();
+    void this.sync();
+  }
+
+  /** מאפס ניסיונות לכניסות שנכשלו, כדי שינסה שוב לשלוח. */
+  async retryFailed(): Promise<void> {
+    const entries = await db.outbox.toArray();
+    const stuck = entries.filter((entry) => entry.attempts >= MAX_ATTEMPTS);
+    for (const entry of stuck) {
+      await db.outbox.update(entry.seq as number, { attempts: 0, lastError: undefined });
+    }
     await this.refreshCounts();
     void this.sync();
   }
