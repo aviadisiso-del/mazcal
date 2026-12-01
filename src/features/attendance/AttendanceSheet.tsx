@@ -113,7 +113,7 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
     if (ids.length === 0) return;
     const step = await actions.setAll(group.id, ids, { status: "present" });
     pushUndo(step);
-    toast({ message: `${ids.length} סומנו כמגיעים`, tone: "success" });
+    toast({ message: `${ids.length} סומנו כמגיעים/ות`, tone: "success" });
   };
 
   const handleUndo = async () => {
@@ -204,13 +204,28 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* כפתורי שמירה ודוח */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={handleSaveClick} className="flex-1">
+          <Save size={17} aria-hidden />
+          שמירת הישיבה
+        </Button>
+        <Button variant="secondary" onClick={() => setReportOpen(true)} className="flex-1">
+          <FileText size={17} aria-hidden />
+          דוח
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => void handleResetAll()}>
+          איפוס
+        </Button>
+      </div>
+
       {/* מונה חי */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ComingCounter coming={comingCount} total={members.length} />
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={() => void handleMarkAllPresent()}>
             <CheckCheck size={15} aria-hidden />
-            כולם מגיעים
+            כולם מגיעים/ות
           </Button>
           <Button
             size="sm"
@@ -279,20 +294,6 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
           ))}
         </ul>
       )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleSaveClick} className="flex-1">
-          <Save size={17} aria-hidden />
-          שמירת הישיבה
-        </Button>
-        <Button variant="secondary" onClick={() => setReportOpen(true)} className="flex-1">
-          <FileText size={17} aria-hidden />
-          דוח
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => void handleResetAll()}>
-          איפוס
-        </Button>
-      </div>
 
       {missingPeople.length > 0 && (
         <p className="text-xs text-danger">

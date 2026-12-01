@@ -155,35 +155,36 @@ export function AttendanceRow({
         entry.status === "no_answer") && (
         <div className="flex flex-wrap items-center gap-2 rounded-field bg-surface-2 px-2.5 py-2">
           {entry.status === "late" && (
-            <label className="flex items-center gap-1.5 text-xs text-content-2">
-              דקות
+            <label className="flex flex-1 items-center gap-2 text-sm text-content-2">
+              <span className="shrink-0">דקות איחור</span>
               <input
                 type="number"
                 min={1}
                 max={600}
                 inputMode="numeric"
                 value={entry.late_minutes ?? ""}
+                placeholder="0"
                 onChange={(event) =>
                   onChange({
                     ...entry,
                     late_minutes: event.target.value === "" ? null : Number(event.target.value),
                   })
                 }
-                className="ltr w-16 rounded-lg border border-separator-strong bg-bg-elevated px-2 py-1.5 text-center tabular-nums"
+                className="ltr min-h-10 w-20 rounded-lg border border-separator-strong bg-bg-elevated px-2 py-1.5 text-center text-base tabular-nums"
               />
             </label>
           )}
 
           {entry.status === "early_leave" && (
-            <label className="flex items-center gap-1.5 text-xs text-content-2">
-              שעה
+            <label className="flex flex-1 items-center gap-2 text-sm text-content-2">
+              <span className="shrink-0">שעת יציאה</span>
               <input
                 type="time"
                 value={(entry.leave_time ?? "").slice(0, 5)}
                 onChange={(event) =>
                   onChange({ ...entry, leave_time: event.target.value || null })
                 }
-                className="ltr rounded-lg border border-separator-strong bg-bg-elevated px-2 py-1.5 tabular-nums"
+                className="ltr min-h-10 flex-1 rounded-lg border border-separator-strong bg-bg-elevated px-2 py-1.5 text-base tabular-nums"
               />
             </label>
           )}
@@ -195,14 +196,14 @@ export function AttendanceRow({
                 color={STATUS_COLOR.present}
                 onClick={() => onChange({ ...entry, arrived: true })}
               >
-                הגיע בפועל
+                הגיע/ה בפועל
               </ChoiceButton>
               <ChoiceButton
                 active={entry.arrived === false}
                 color={STATUS_COLOR.absent}
                 onClick={() => onChange({ ...entry, arrived: false })}
               >
-                לא הגיע
+                לא הגיע/ה
               </ChoiceButton>
             </>
           ) : (

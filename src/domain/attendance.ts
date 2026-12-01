@@ -29,10 +29,10 @@ export const STATUS_LABEL: Record<AttendanceStatus, string> = {
 
 /** קיצור לכפתורים בטלפון, שבהם אין מקום למילה מלאה. */
 export const STATUS_SHORT: Record<AttendanceStatus, string> = {
-  present: "מגיע",
-  late: "מאחר",
-  early_leave: "יוצא",
-  absent: "לא מגיע",
+  present: "מגיע/ה",
+  late: "מאחר/ת",
+  early_leave: "יוצא/ת",
+  absent: "לא מגיע/ה",
   no_answer: "אי מענה",
   unset: "לא נקבע",
 };

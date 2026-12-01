@@ -104,7 +104,7 @@ export function SaveMeetingDialog({
 
         <p className="rounded-field bg-surface-2 px-3.5 py-3 text-sm text-content-2">
           נשמרים <span className="font-semibold text-content">{totalCount}</span> סימונים, ומתוכם{" "}
-          <span className="font-semibold text-content">{comingCount}</span> מגיעים.
+          <span className="font-semibold text-content">{comingCount}</span> מגיעים/ות.
         </p>
       </div>
     </Modal>
