@@ -1,4 +1,4 @@
-import { CalendarX, Clock, LogOut, PhoneOff, UserCheck, X, type LucideIcon } from "lucide-react";
+import { CalendarX, Clock, HelpCircle, LogOut, PhoneOff, UserCheck, X, type LucideIcon } from "lucide-react";
 
 import { LABEL_COLORS, type AttendanceStatus, type ExcelLabel } from "@/domain/attendance";
 
@@ -11,6 +11,7 @@ export const STATUS_COLOR: Record<AttendanceStatus, string> = {
   present: "#2f9e44",
   late: "#e8830c",
   early_leave: "#1083c4",
+  uncertain: "#e8b30c",
   absent: "#d8372b",
   no_answer: "#7a7a80",
   unset: "#8a8a8f",
@@ -20,6 +21,7 @@ export const STATUS_ICON: Record<AttendanceStatus, LucideIcon> = {
   present: UserCheck,
   late: Clock,
   early_leave: LogOut,
+  uncertain: HelpCircle,
   absent: CalendarX,
   no_answer: PhoneOff,
   unset: X,

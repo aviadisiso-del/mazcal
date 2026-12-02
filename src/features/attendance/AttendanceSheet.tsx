@@ -221,7 +221,7 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
 
       {/* מונה חי */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ComingCounter coming={comingCount} total={members.length} />
+        <ComingCounter coming={comingCount} total={members.length} counts={counts} />
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={() => void handleMarkAllPresent()}>
             <CheckCheck size={15} aria-hidden />

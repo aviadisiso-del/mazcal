@@ -13,6 +13,7 @@ export const STATUS_ORDER = [
   "present",
   "late",
   "early_leave",
+  "uncertain",
   "absent",
   "no_answer",
   "unset",
@@ -22,6 +23,7 @@ export const STATUS_LABEL: Record<AttendanceStatus, string> = {
   present: "מגיע/ה",
   late: "מאחר/ת",
   early_leave: "יוצא/ת מוקדם",
+  uncertain: "לא בטוח/ה",
   absent: "לא מגיע/ה",
   no_answer: "אי מענה",
   unset: "לא נקבע",
@@ -32,6 +34,7 @@ export const STATUS_SHORT: Record<AttendanceStatus, string> = {
   present: "מגיע/ה",
   late: "מאחר/ת",
   early_leave: "יוצא/ת",
+  uncertain: "לא בטוח/ה",
   absent: "לא מגיע/ה",
   no_answer: "אי מענה",
   unset: "לא נקבע",
@@ -297,6 +300,7 @@ export function withStatus(entry: AttendanceEntry, status: AttendanceStatus): At
       return { ...base, late_minutes: null, leave_time: null, arrived: null };
     case "no_answer":
       return { ...base, late_minutes: null, leave_time: null, justified: null, reason: null };
+    case "uncertain":
     case "present":
     case "unset":
     default:

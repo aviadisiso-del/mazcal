@@ -18,6 +18,7 @@ export type AttendanceStatus =
   | "early_leave"
   | "absent"
   | "no_answer"
+  | "uncertain"
   | "unset";
 
 export type GroupAutoRule = "all" | "officers";
