@@ -69,6 +69,53 @@ export function useMeetingAttendance(
   }, [meetingId]);
 }
 
+export interface LatestMeetingView extends MeetingRow {
+  groupName: string;
+  comingCount: number;
+  totalCount: number;
+}
+
+/** הישיבה האחרונה שנשמרה, עם כמות מגיעים. */
+export function useLatestMeeting(): LatestMeetingView | null | undefined {
+  return useLiveQuery(async () => {
+    const meetings = await db.meetings
+      .filter((m) => !m.deleted_at)
+      .toArray();
+    if (meetings.length === 0) return null;
+
+    meetings.sort((a, b) => {
+      const da = a.date ?? "";
+      const db_ = b.date ?? "";
+      return db_.localeCompare(da) || b.created_at.localeCompare(a.created_at);
+    });
+    const latest = meetings[0];
+    if (!latest) return null;
+
+    const group = await db.groups.get(latest.group_id);
+    const rows = await db.attendance.where("meeting_id").equals(latest.id).toArray();
+    const comingStatuses = new Set(["present", "late", "early_leave"]);
+    const comingCount = rows.filter((r) => comingStatuses.has(r.status)).length;
+
+    return {
+      id: latest.id,
+      owner_id: latest.owner_id,
+      group_id: latest.group_id,
+      name: latest.name,
+      date: latest.date,
+      notes: latest.notes,
+      import_batch_id: latest.import_batch_id,
+      import_key: latest.import_key,
+      created_at: latest.created_at,
+      updated_at: latest.updated_at,
+      client_updated_at: latest.client_updated_at,
+      deleted_at: latest.deleted_at,
+      groupName: group?.name ?? "",
+      comingCount,
+      totalCount: rows.length,
+    };
+  }, []);
+}
+
 export interface HistoryActions {
   updateMeeting: (id: string, patch: { name?: string; date?: string; notes?: string | null }) => Promise<void>;
   deleteMeeting: (id: string) => Promise<void>;
