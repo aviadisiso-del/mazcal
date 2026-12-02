@@ -79,7 +79,7 @@ export function ReportDialog({
             onChange={(event) => setShowTotals(event.target.checked)}
             className="size-4 accent-[var(--accent)]"
           />
-          הצגת שורת &quot;מגיעים X מתוך Y&quot;
+          הצגת שורת סיכום &quot;מגיעים: X מתוך Y&quot;
         </label>
 
         <textarea
