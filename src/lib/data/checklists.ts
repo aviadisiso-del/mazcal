@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db/local";
 import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
+import { membersOfGroup } from "./queries";
 import type { ChecklistRow, ChecklistItemRow } from "@/lib/supabase/database.types";
 
 export interface ChecklistView extends ChecklistRow {
@@ -17,10 +18,19 @@ export interface ChecklistPersonView {
   checked: boolean;
 }
 
-export function useChecklists(): ChecklistView[] | undefined {
+export function useChecklists(groupId: string | undefined): ChecklistView[] | undefined {
   return useLiveQuery(async () => {
-    const lists = await db.checklists.filter((c) => !c.deleted_at).toArray();
-    const people = await db.people.filter((p) => !p.deleted_at).toArray();
+    if (!groupId) return [];
+
+    const group = await db.groups.get(groupId);
+    if (!group || group.deleted_at) return [];
+
+    const memberIds = new Set(await membersOfGroup(group));
+
+    const lists = await db.checklists
+      .filter((c) => !c.deleted_at && c.group_id === groupId)
+      .toArray();
+
     const items = await db.checklist_items.toArray();
 
     const itemsByList = new Map<string, ChecklistItemRow[]>();
@@ -33,41 +43,44 @@ export function useChecklists(): ChecklistView[] | undefined {
     return lists
       .map((list) => {
         const listItems = itemsByList.get(list.id) ?? [];
-        const relevantPeople = list.group_id
-          ? people
-          : people;
-
         return {
           ...list,
-          checkedCount: listItems.filter((i) => i.checked).length,
-          totalCount: relevantPeople.length,
+          checkedCount: listItems.filter((i) => i.checked && memberIds.has(i.person_id)).length,
+          totalCount: memberIds.size,
         };
       })
       .sort((a, b) => a.sort_order - b.sort_order);
-  }, []);
+  }, [groupId]);
 }
 
 export function useChecklistPeople(
   checklistId: string | undefined,
+  groupId: string | undefined,
 ): ChecklistPersonView[] | undefined {
   return useLiveQuery(async () => {
-    if (!checklistId) return [];
-    const people = await db.people.filter((p) => !p.deleted_at).toArray();
-    const items = await db.checklist_items
-      .where("checklist_id")
-      .equals(checklistId)
-      .toArray();
+    if (!checklistId || !groupId) return [];
 
+    const group = await db.groups.get(groupId);
+    if (!group || group.deleted_at) return [];
+
+    const [memberIds, people, items] = await Promise.all([
+      membersOfGroup(group),
+      db.people.filter((p) => !p.deleted_at).toArray(),
+      db.checklist_items.where("checklist_id").equals(checklistId).toArray(),
+    ]);
+
+    const memberSet = new Set(memberIds);
     const checkedSet = new Set(items.filter((i) => i.checked).map((i) => i.person_id));
 
     return people
+      .filter((p) => memberSet.has(p.id))
       .map((p) => ({
         personId: p.id,
         personName: p.name,
         checked: checkedSet.has(p.id),
       }))
       .sort((a, b) => a.personName.localeCompare(b.personName, "he"));
-  }, [checklistId]);
+  }, [checklistId, groupId]);
 }
 
 export interface ChecklistActions {
@@ -75,8 +88,8 @@ export interface ChecklistActions {
   deleteChecklist: (id: string) => Promise<void>;
   renameChecklist: (id: string, name: string) => Promise<void>;
   togglePerson: (checklistId: string, personId: string, checked: boolean) => Promise<void>;
-  checkAll: (checklistId: string) => Promise<void>;
-  uncheckAll: (checklistId: string) => Promise<void>;
+  checkAll: (checklistId: string, groupId: string) => Promise<void>;
+  uncheckAll: (checklistId: string, groupId: string) => Promise<void>;
 }
 
 export function useChecklistActions(): ChecklistActions {
@@ -138,9 +151,12 @@ export function useChecklistActions(): ChecklistActions {
       });
     };
 
-    const checkAll: ChecklistActions["checkAll"] = async (checklistId) => {
+    const checkAll: ChecklistActions["checkAll"] = async (checklistId, groupId) => {
       const owner = requireOwner();
-      const people = await db.people.filter((p) => !p.deleted_at).toArray();
+      const group = await db.groups.get(groupId);
+      if (!group) return;
+      const memberIds = await membersOfGroup(group);
+      const people = await db.people.filter((p) => !p.deleted_at && memberIds.includes(p.id)).toArray();
       const now = new Date().toISOString();
       const rows = people.map((p) => ({
         checklist_id: checklistId,
@@ -154,9 +170,12 @@ export function useChecklistActions(): ChecklistActions {
       await sync.mutateMany("checklist_items", rows);
     };
 
-    const uncheckAll: ChecklistActions["uncheckAll"] = async (checklistId) => {
+    const uncheckAll: ChecklistActions["uncheckAll"] = async (checklistId, groupId) => {
       const owner = requireOwner();
-      const people = await db.people.filter((p) => !p.deleted_at).toArray();
+      const group = await db.groups.get(groupId);
+      if (!group) return;
+      const memberIds = await membersOfGroup(group);
+      const people = await db.people.filter((p) => !p.deleted_at && memberIds.includes(p.id)).toArray();
       const now = new Date().toISOString();
       const rows = people.map((p) => ({
         checklist_id: checklistId,

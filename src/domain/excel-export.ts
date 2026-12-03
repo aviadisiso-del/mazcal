@@ -54,10 +54,7 @@ export async function exportHistoryToExcel(data: ExportData): Promise<Blob> {
   // Header row: "שם" + "meeting name\ndate"
   const headerRow = sheet.addRow([
     "שם",
-    ...sortedMeetings.map((m) => {
-      const date = m.meeting.date ? formatDate(m.meeting.date) : "";
-      return date ? `${m.meeting.name}\n${date}` : m.meeting.name;
-    }),
+    ...sortedMeetings.map((m) => m.meeting.name),
   ]);
   headerRow.font = { bold: true, name: "Rubik", size: 11 };
   headerRow.alignment = { horizontal: "center", vertical: "middle", wrapText: true };

@@ -314,6 +314,7 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
         comingCount={comingCount}
         totalCount={members.length}
         onSave={handleSave}
+        onDateChange={(date) => void actions.setDraftMeta(group.id, { date })}
       />
 
       <ReportDialog

@@ -13,6 +13,7 @@ interface SaveMeetingDialogProps {
   comingCount: number;
   totalCount: number;
   onSave: (values: { name: string; date: string; notes: string }) => Promise<void>;
+  onDateChange?: (date: string) => void;
 }
 
 export function SaveMeetingDialog({
@@ -24,6 +25,7 @@ export function SaveMeetingDialog({
   comingCount,
   totalCount,
   onSave,
+  onDateChange,
 }: SaveMeetingDialogProps) {
   const [name, setName] = useState(defaultName);
   const [date, setDate] = useState(defaultDate);
@@ -91,7 +93,10 @@ export function SaveMeetingDialog({
           label="תאריך"
           type="date"
           value={date}
-          onChange={(event) => setDate(event.target.value)}
+          onChange={(event) => {
+            setDate(event.target.value);
+            onDateChange?.(event.target.value);
+          }}
           ltr
         />
 

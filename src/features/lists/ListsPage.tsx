@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CheckSquare, Plus, Trash2, Copy, Square, CheckCircle } from "lucide-react";
+import { Link, useParams } from "react-router";
+import { CheckSquare, ChevronLeft, Plus, Trash2, Copy, Square, CheckCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Page, EmptyState } from "@/components/ui/Page";
@@ -13,10 +14,53 @@ import {
   useChecklistActions,
   type ChecklistView,
 } from "@/lib/data/checklists";
+import { useGroup, useGroups } from "@/lib/data/queries";
 import { normalizeForSearch } from "@/lib/text";
 
+function GroupPicker() {
+  const groups = useGroups();
+
+  return (
+    <Page title="רשימות" description="בחר קבוצה כדי לראות ולנהל רשימות">
+      <ul className="overflow-hidden rounded-card border border-separator bg-surface shadow-card">
+        {(groups ?? []).map((group) => (
+          <li key={group.id}>
+            <Link
+              to={`/lists/${group.system_key ?? group.id}`}
+              className="flex min-h-16 items-center gap-3 border-b border-separator px-4 transition-colors duration-150 last:border-b-0 hover:bg-surface-2"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{group.name}</span>
+              </span>
+              <ChevronLeft size={18} className="shrink-0 text-content-3" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Page>
+  );
+}
+
 export function ListsPage() {
-  const checklists = useChecklists();
+  const { groupKey } = useParams();
+  const group = useGroup(groupKey);
+
+  if (!groupKey) return <GroupPicker />;
+  if (group === undefined) return null;
+
+  return <GroupListsView groupId={group.id} groupName={group.name} groupKey={groupKey} />;
+}
+
+function GroupListsView({
+  groupId,
+  groupName,
+  groupKey,
+}: {
+  groupId: string;
+  groupName: string;
+  groupKey: string;
+}) {
+  const checklists = useChecklists(groupId);
   const actions = useChecklistActions();
   const toast = useToast();
   const confirm = useConfirm();
@@ -37,13 +81,21 @@ export function ListsPage() {
 
   return (
     <Page
-      title="רשימות מעקב"
-      description='סימון מי "קיבל הודעה", "ענה לסקר" ועוד'
+      title={groupName}
+      description="רשימות מעקב"
       actions={
-        <Button size="sm" onClick={() => setShowAdd(true)}>
-          <Plus size={15} aria-hidden />
-          רשימה חדשה
-        </Button>
+        <>
+          <Button size="sm" onClick={() => setShowAdd(true)}>
+            <Plus size={15} aria-hidden />
+            רשימה חדשה
+          </Button>
+          <Link
+            to="/lists"
+            className="press inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-accent hover:bg-accent-soft"
+          >
+            כל הקבוצות
+          </Link>
+        </>
       }
     >
       {!checklists || checklists.length === 0 ? (
@@ -85,12 +137,17 @@ export function ListsPage() {
       )}
 
       {showAdd && (
-        <AddChecklistDialog open={showAdd} onOpenChange={setShowAdd} />
+        <AddChecklistDialog
+          open={showAdd}
+          onOpenChange={setShowAdd}
+          groupId={groupId}
+        />
       )}
 
       {selected && (
         <ChecklistDetail
           checklist={selected}
+          groupId={groupId}
           open={Boolean(selected)}
           onOpenChange={(open) => { if (!open) setSelected(null); }}
         />
@@ -102,9 +159,11 @@ export function ListsPage() {
 function AddChecklistDialog({
   open,
   onOpenChange,
+  groupId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  groupId: string;
 }) {
   const [name, setName] = useState("");
   const actions = useChecklistActions();
@@ -112,7 +171,7 @@ function AddChecklistDialog({
 
   const handleSave = async () => {
     if (!name.trim()) return;
-    await actions.addChecklist(name.trim(), null);
+    await actions.addChecklist(name.trim(), groupId);
     toast({ message: "הרשימה נוצרה", tone: "success" });
     onOpenChange(false);
   };
@@ -146,14 +205,16 @@ function AddChecklistDialog({
 
 function ChecklistDetail({
   checklist,
+  groupId,
   open,
   onOpenChange,
 }: {
   checklist: ChecklistView;
+  groupId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const people = useChecklistPeople(checklist.id);
+  const people = useChecklistPeople(checklist.id, groupId);
   const actions = useChecklistActions();
   const toast = useToast();
   const [query, setQuery] = useState("");
@@ -205,7 +266,7 @@ function ChecklistDetail({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void actions.checkAll(checklist.id)}
+            onClick={() => void actions.checkAll(checklist.id, groupId)}
           >
             <CheckCircle size={14} aria-hidden />
             סמן הכל
@@ -213,7 +274,7 @@ function ChecklistDetail({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void actions.uncheckAll(checklist.id)}
+            onClick={() => void actions.uncheckAll(checklist.id, groupId)}
           >
             <Square size={14} aria-hidden />
             נקה הכל

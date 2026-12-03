@@ -69,11 +69,19 @@ export function useGroupRecords(
 ): Map<string, AttendanceRecord[]> | undefined {
   return useLiveQuery(async () => {
     if (!groupId) return new Map();
-    const meetings = await db.meetings
+    const rawMeetings = await db.meetings
       .where("group_id")
       .equals(groupId)
       .filter((m) => !m.deleted_at)
       .toArray();
+
+    // deduplicate by id in case of sync duplicates
+    const seen = new Set<string>();
+    const meetings = rawMeetings.filter((m) => {
+      if (seen.has(m.id)) return false;
+      seen.add(m.id);
+      return true;
+    });
 
     const meetingIds = meetings.map((m) => m.id);
     const allAttendance = await db.attendance

@@ -66,6 +66,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("@/features/lists/ListsPage")).ListsPage }),
       },
       {
+        path: "lists/:groupKey",
+        lazy: async () => ({ Component: (await import("@/features/lists/ListsPage")).ListsPage }),
+      },
+      {
         path: "import",
         lazy: async () => ({ Component: (await import("@/features/import/ImportPage")).ImportPage }),
       },
