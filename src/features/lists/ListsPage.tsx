@@ -48,17 +48,15 @@ export function ListsPage() {
   if (!groupKey) return <GroupPicker />;
   if (group === undefined) return null;
 
-  return <GroupListsView groupId={group.id} groupName={group.name} groupKey={groupKey} />;
+  return <GroupListsView groupId={group.id} groupName={group.name} />;
 }
 
 function GroupListsView({
   groupId,
   groupName,
-  groupKey,
 }: {
   groupId: string;
   groupName: string;
-  groupKey: string;
 }) {
   const checklists = useChecklists(groupId);
   const actions = useChecklistActions();

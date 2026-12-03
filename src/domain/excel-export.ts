@@ -6,7 +6,7 @@ import {
   type ExcelLabel,
   type PolicySettings,
 } from "./attendance";
-import { formatDate } from "./dates";
+
 import { sortPeople, type SortablePerson } from "@/domain/roles";
 import type { MeetingRow, PersonRow } from "@/lib/supabase/database.types";
 
