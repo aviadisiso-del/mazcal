@@ -6,6 +6,8 @@ import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
 import type { AttendanceRow, MeetingRow, PersonRow } from "@/lib/supabase/database.types";
 
+import { membersOfGroup } from "./queries";
+
 export interface MeetingView extends MeetingRow {
   attendanceCount: number;
   groupName: string;
@@ -69,51 +71,50 @@ export function useMeetingAttendance(
   }, [meetingId]);
 }
 
-export interface LatestMeetingView extends MeetingRow {
+export interface ActiveDraftView {
+  groupId: string;
+  groupKey: string;
   groupName: string;
+  draftName: string;
+  draftDate: string | null;
   comingCount: number;
   totalCount: number;
 }
 
-/** הישיבה האחרונה שנשמרה, עם כמות מגיעים. */
-export function useLatestMeeting(): LatestMeetingView | null | undefined {
+/**
+ * הרשימה הפעילה — הקבוצה האחרונה שנפתחה במסך נוכחות, עם ספירת
+ * הסימונים בטיוטה שלה כרגע ("מגיעים כעת", לא "הגיעו בישיבה שנשמרה").
+ */
+export function useActiveDraft(lastGroupId: string | null): ActiveDraftView | null | undefined {
   return useLiveQuery(async () => {
-    const meetings = await db.meetings
-      .filter((m) => !m.deleted_at)
-      .toArray();
-    if (meetings.length === 0) return null;
+    if (!lastGroupId) return null;
+    const group = await db.groups.get(lastGroupId);
+    if (!group || group.deleted_at) return null;
 
-    meetings.sort((a, b) => {
-      const da = a.date ?? "";
-      const db_ = b.date ?? "";
-      return db_.localeCompare(da) || b.created_at.localeCompare(a.created_at);
-    });
-    const latest = meetings[0];
-    if (!latest) return null;
+    const [memberIds, draftRows, draftMeta] = await Promise.all([
+      membersOfGroup(group),
+      db.draft_attendance.where("group_id").equals(group.id).toArray(),
+      db.drafts.where("group_id").equals(group.id).toArray(),
+    ]);
 
-    const group = await db.groups.get(latest.group_id);
-    const rows = await db.attendance.where("meeting_id").equals(latest.id).toArray();
+    const inGroup = new Set(memberIds);
     const comingStatuses = new Set(["present", "late", "early_leave"]);
-    const comingCount = rows.filter((r) => comingStatuses.has(r.status)).length;
+    const comingCount = draftRows.filter(
+      (r) => inGroup.has(r.person_id) && comingStatuses.has(r.status),
+    ).length;
+
+    const draft = draftMeta[0];
 
     return {
-      id: latest.id,
-      owner_id: latest.owner_id,
-      group_id: latest.group_id,
-      name: latest.name,
-      date: latest.date,
-      notes: latest.notes,
-      import_batch_id: latest.import_batch_id,
-      import_key: latest.import_key,
-      created_at: latest.created_at,
-      updated_at: latest.updated_at,
-      client_updated_at: latest.client_updated_at,
-      deleted_at: latest.deleted_at,
-      groupName: group?.name ?? "",
+      groupId: group.id,
+      groupKey: group.system_key ?? group.id,
+      groupName: group.name,
+      draftName: draft?.name ?? group.name,
+      draftDate: draft?.date ?? null,
       comingCount,
-      totalCount: rows.length,
+      totalCount: memberIds.length,
     };
-  }, []);
+  }, [lastGroupId]);
 }
 
 export interface HistoryActions {

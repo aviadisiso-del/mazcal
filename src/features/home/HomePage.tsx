@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { ChevronLeft, Users } from "lucide-react";
 
 import { useGroups } from "@/lib/data/queries";
-import { useLatestMeeting } from "@/lib/data/history";
+import { useActiveDraft } from "@/lib/data/history";
+import { useLastGroupId } from "@/lib/data/lastGroup";
 import { formatDate } from "@/domain/report";
 import { Page } from "@/components/ui/Page";
 import { CardTitle } from "@/components/ui/Card";
@@ -55,29 +56,31 @@ function HeroRing({ coming, total }: { coming: number; total: number }) {
 
 export function HomePage() {
   const groups = useGroups();
-  const latest = useLatestMeeting();
+  const lastGroupId = useLastGroupId();
+  const active = useActiveDraft(lastGroupId);
 
   return (
     <Page title="בית" description="סקירה מהירה של המועצה">
-      {/* ישיבה אחרונה — אלמנט חתימה: מספר ה"מגיעים" הוא הגיבור */}
+      {/* הרשימה הפעילה — מי מגיע/ה כרגע, לא היסטוריה שנשמרה */}
       <section className="flex flex-col gap-3">
-        <CardTitle>ישיבה אחרונה</CardTitle>
-        {latest === undefined ? null : latest === null ? (
-          <p className="text-sm text-content-3 px-1">עוד לא נשמרה ישיבה.</p>
+        <CardTitle>הרשימה הפעילה</CardTitle>
+        {active === undefined ? null : active === null ? (
+          <p className="type-footnote text-content-3 px-1">עוד לא נפתחה רשימת סימון.</p>
         ) : (
           <Link
-            to={`/history/${latest.id}`}
+            to={`/attendance/${active.groupKey}`}
             className="press group relative flex items-center gap-5 overflow-hidden rounded-card border border-separator bg-bg-elevated px-5 py-5 shadow-card hover:border-separator-strong"
           >
-            <HeroRing coming={latest.comingCount} total={latest.totalCount} />
+            <HeroRing coming={active.comingCount} total={active.totalCount} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xl font-bold leading-tight text-content">{latest.name}</p>
-              <p className="mt-1 text-sm text-content-2">
-                {latest.groupName} · {formatDate(latest.date)}
+              <p className="truncate type-title-1 text-content">{active.draftName}</p>
+              <p className="mt-1 type-footnote text-content-2">
+                {active.groupName}
+                {active.draftDate ? ` · ${formatDate(active.draftDate)}` : ""}
               </p>
-              <p className="mt-3 text-sm text-content-3 tabular-nums">
-                מגיעים <span className="font-semibold text-content-2">{latest.comingCount}</span> מתוך{" "}
-                <span className="font-semibold text-content-2">{latest.totalCount}</span>
+              <p className="mt-3 type-footnote text-content-3 num">
+                מגיעים <span className="font-semibold text-content-2">{active.comingCount}</span> מתוך{" "}
+                <span className="font-semibold text-content-2">{active.totalCount}</span>
               </p>
             </div>
             <ChevronLeft

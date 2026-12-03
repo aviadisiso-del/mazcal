@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { ChevronLeft } from "lucide-react";
 
 import { Page } from "@/components/ui/Page";
 import { useGroup, useGroups } from "@/lib/data/queries";
+import { setLastGroupId } from "@/lib/data/lastGroup";
 
 import { AttendanceSheet } from "./AttendanceSheet";
 
@@ -35,6 +37,12 @@ export function AttendancePage() {
   const { groupKey } = useParams();
   const group = useGroup(groupKey);
 
+  // רושם את הקבוצה הנוכחית כ"אחרונה שנפתחה" כדי שמסך הבית ידע
+  // איזו רשימה להציג.
+  useEffect(() => {
+    if (group?.id) setLastGroupId(group.id);
+  }, [group?.id]);
+
   if (!groupKey) return <GroupPicker />;
   if (group === undefined) return null;
 
@@ -45,7 +53,7 @@ export function AttendancePage() {
       actions={
         <Link
           to="/attendance"
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent-soft"
+          className="press inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-accent hover:bg-accent-soft"
         >
           כל הקבוצות
         </Link>
