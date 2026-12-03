@@ -17,7 +17,7 @@ import {
 } from "@/domain/attendance";
 import type { PersonView } from "@/lib/data/queries";
 
-import { STATUS_COLOR, STATUS_ICON, labelChipStyle } from "./statusStyle";
+import { STATUS_COLOR, STATUS_ICON, STATUS_TEXT, labelChipStyle } from "./statusStyle";
 
 /** "לא נקבע" אינו כפתור בחירה אלא מצב ההתחלה; לניקוי יש כפתור נפרד. */
 const CHOOSABLE_STATUSES = STATUS_ORDER.filter((status) => status !== "unset");
@@ -48,13 +48,16 @@ function ChoiceButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 text-xs font-medium",
-        "transition-colors duration-150",
+        "press inline-flex min-h-9 items-center gap-1 rounded-full border px-3 text-xs font-semibold",
         active
-          ? "border-transparent text-white"
+          ? "border-transparent"
           : "border-separator-strong text-content-2 hover:bg-surface-2",
       )}
-      style={active ? { backgroundColor: color ?? "var(--accent)" } : undefined}
+      style={
+        active
+          ? { backgroundColor: color ?? "var(--accent)", color: "var(--on-accent)" }
+          : undefined
+      }
     >
       {children}
     </button>
@@ -155,13 +158,17 @@ export function AttendanceRow({
               onClick={() => setStatus(status)}
               aria-pressed={active}
               className={cn(
-                "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border px-2.5",
-                "text-xs font-medium whitespace-nowrap transition-colors duration-150",
+                "press inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border px-2.5",
+                "text-xs font-semibold whitespace-nowrap",
                 active
-                  ? "border-transparent text-white"
+                  ? "border-transparent"
                   : "border-separator-strong text-content-2 hover:bg-surface-2",
               )}
-              style={active ? { backgroundColor: STATUS_COLOR[status] } : undefined}
+              style={
+                active
+                  ? { backgroundColor: STATUS_COLOR[status], color: STATUS_TEXT[status] }
+                  : undefined
+              }
             >
               <Icon size={14} aria-hidden />
               {STATUS_SHORT[status]}
@@ -175,7 +182,7 @@ export function AttendanceRow({
             onClick={() => onChange(withStatus(entry, "unset"))}
             aria-label={`ניקוי הסימון של ${person.name}`}
             title="ניקוי הסימון"
-            className="grid min-h-11 w-11 place-items-center rounded-full border border-separator text-content-3 transition-colors duration-150 hover:bg-surface-2 hover:text-danger"
+            className="press grid min-h-11 w-11 place-items-center rounded-full border border-separator text-content-3 hover:bg-surface-2 hover:text-danger"
           >
             <X size={15} aria-hidden />
           </button>

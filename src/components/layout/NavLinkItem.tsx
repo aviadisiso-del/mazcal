@@ -19,8 +19,8 @@ export function NavLinkItem({ item, variant }: NavLinkItemProps) {
         className={({ isActive }) =>
           cn(
             // יעד נגיעה גדול: 56px לפחות, בהישג אגודל
-            "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5",
-            "text-[0.6875rem] font-medium transition-colors duration-150",
+            "press flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5",
+            "text-[0.6875rem] font-medium",
             isActive ? "text-accent" : "text-content-3 active:text-content-2",
           )
         }
@@ -49,8 +49,7 @@ export function NavLinkItem({ item, variant }: NavLinkItemProps) {
       end={item.end}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-3 rounded-field px-3 py-2.5 text-start text-sm font-medium",
-          "transition-colors duration-150",
+          "press flex items-center gap-3 rounded-field px-3 py-2.5 text-start text-sm font-medium",
           isActive
             ? "bg-accent-soft text-accent"
             : "text-content-2 hover:bg-surface-2 hover:text-content",

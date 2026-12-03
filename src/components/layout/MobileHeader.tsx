@@ -3,7 +3,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-separator bg-bg/85 pt-safe backdrop-blur-xl md:hidden">
+    <header
+      className="scroll-edge sticky top-0 z-30 bg-bg/75 pt-safe backdrop-blur-xl md:hidden"
+      style={{ backdropFilter: `blur(var(--blur-chrome)) saturate(180%)` }}
+    >
       <div className="flex items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span

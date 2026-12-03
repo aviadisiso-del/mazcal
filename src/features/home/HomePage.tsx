@@ -67,7 +67,7 @@ export function HomePage() {
         ) : (
           <Link
             to={`/history/${latest.id}`}
-            className="group relative flex items-center gap-5 overflow-hidden rounded-card border border-separator bg-bg-elevated px-5 py-5 shadow-card transition-colors duration-150 hover:border-separator-strong"
+            className="press group relative flex items-center gap-5 overflow-hidden rounded-card border border-separator bg-bg-elevated px-5 py-5 shadow-card hover:border-separator-strong"
           >
             <HeroRing coming={latest.comingCount} total={latest.totalCount} />
             <div className="min-w-0 flex-1">
@@ -100,7 +100,7 @@ export function HomePage() {
               <li key={group.id}>
                 <Link
                   to={`/attendance/${group.system_key ?? group.id}`}
-                  className="group flex items-center justify-between gap-3 rounded-card border border-separator bg-bg-elevated px-4 py-3.5 shadow-card transition-colors duration-150 hover:border-separator-strong"
+                  className="press group flex items-center justify-between gap-3 rounded-card border border-separator bg-bg-elevated px-4 py-3.5 shadow-card hover:border-separator-strong"
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">

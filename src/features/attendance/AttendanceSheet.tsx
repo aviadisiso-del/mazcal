@@ -30,7 +30,7 @@ import { AttendanceRow } from "./AttendanceRow";
 import { MissingDialog, type MissingPerson } from "./MissingDialog";
 import { ReportDialog } from "./ReportDialog";
 import { SaveMeetingDialog } from "./SaveMeetingDialog";
-import { STATUS_COLOR } from "./statusStyle";
+import { STATUS_COLOR, STATUS_TEXT } from "./statusStyle";
 
 export function AttendanceSheet({ group }: { group: GroupRow }) {
   const members = useGroupMembers(group);
@@ -247,7 +247,7 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
           type="button"
           onClick={() => setStatusFilter("all")}
           className={cn(
-            "min-h-9 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
+            "press min-h-9 rounded-full border px-3 text-xs font-semibold num",
             statusFilter === "all"
               ? "border-transparent bg-accent text-on-accent"
               : "border-separator-strong text-content-2 hover:bg-surface-2",
@@ -265,12 +265,16 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
               type="button"
               onClick={() => setStatusFilter(active ? "all" : status)}
               className={cn(
-                "min-h-9 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
+                "press min-h-9 rounded-full border px-3 text-xs font-semibold num",
                 active
-                  ? "border-transparent text-white"
+                  ? "border-transparent"
                   : "border-separator-strong text-content-2 hover:bg-surface-2",
               )}
-              style={active ? { backgroundColor: STATUS_COLOR[status] } : undefined}
+              style={
+                active
+                  ? { backgroundColor: STATUS_COLOR[status], color: STATUS_TEXT[status] }
+                  : undefined
+              }
             >
               {STATUS_LABEL[status]} ({count})
             </button>

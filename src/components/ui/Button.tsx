@@ -35,9 +35,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-tight",
-        "transition-[background-color,color,filter,transform,box-shadow] duration-150 ease-out-soft",
-        "active:scale-[0.96] motion-safe:active:scale-[0.96]",
+        "press inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-tight",
         "disabled:opacity-45 disabled:hover:bg-inherit disabled:active:scale-100",
         VARIANTS[variant],
         SIZES[size],

@@ -80,7 +80,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   toast.action?.onClick();
                   dismiss(toast.id);
                 }}
-                className="shrink-0 rounded-full px-2.5 py-1 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent-soft"
+                className="press shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold text-accent hover:bg-accent-soft"
               >
                 {toast.action.label}
               </button>
