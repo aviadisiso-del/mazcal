@@ -6,6 +6,7 @@ import {
 } from "./attendance";
 
 export interface ReportPerson {
+  id: string;
   name: string;
   entry: AttendanceEntry;
 }

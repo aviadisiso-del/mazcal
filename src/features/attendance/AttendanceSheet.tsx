@@ -180,6 +180,7 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
   const reportPeople = useMemo(
     () =>
       (members ?? []).map((person) => ({
+        id: person.id,
         name: person.name,
         entry: entriesOf.get(person.id) ?? { status: "unset" },
       })),
