@@ -5,6 +5,7 @@ import type { PolicyRuleType, PolicyWindowKind } from "@/lib/supabase/database.t
 export interface AttendanceRecord {
   meetingId: string;
   meetingDate: string;
+  meetingName?: string;
   entry: AttendanceEntry;
 }
 

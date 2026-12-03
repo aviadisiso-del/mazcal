@@ -65,11 +65,11 @@ export function PersonCard({ personId, open, onOpenChange }: PersonCardProps) {
           </div>
         </div>
 
-        {/* Recent meetings */}
+        {/* All meetings */}
         <div>
-          <h4 className="mb-2 text-sm font-medium text-content-2">ישיבות אחרונות</h4>
-          <div className="max-h-60 overflow-y-auto">
-            {sorted.slice(0, 20).map((rec) => {
+          <h4 className="mb-2 text-sm font-medium text-content-2">כל הישיבות ({sorted.length})</h4>
+          <div className="max-h-72 overflow-y-auto">
+            {sorted.map((rec) => {
               const label = labelOf(rec.entry, policy);
               const chipStyle = label && isExcelLabel(label)
                 ? { backgroundColor: `#${LABEL_COLORS[label as ExcelLabel].fill}`, color: `#${LABEL_COLORS[label as ExcelLabel].text}` }
@@ -83,15 +83,18 @@ export function PersonCard({ personId, open, onOpenChange }: PersonCardProps) {
                   <span className="ltr text-xs text-content-3 w-20 shrink-0">
                     {formatDate(rec.meetingDate)}
                   </span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-content-2">
+                    {rec.meetingName ?? ""}
+                  </span>
                   {label && chipStyle ? (
                     <span
-                      className="rounded-full px-2 py-0.5 text-xs font-medium"
+                      className="rounded-full px-2 py-0.5 text-xs font-medium shrink-0"
                       style={chipStyle}
                     >
                       {label}
                     </span>
                   ) : (
-                    <span className="text-xs text-content-3">—</span>
+                    <span className="text-xs text-content-3 shrink-0">—</span>
                   )}
                 </div>
               );

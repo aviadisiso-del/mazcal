@@ -50,6 +50,7 @@ export function usePersonRecords(personId: string | undefined): AttendanceRecord
       .map((r) => ({
         meetingId: r.meeting_id,
         meetingDate: meetingMap.get(r.meeting_id)!.date,
+        meetingName: meetingMap.get(r.meeting_id)!.name,
         entry: {
           status: r.status,
           justified: r.justified,
