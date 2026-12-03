@@ -16,5 +16,5 @@ export function Card({ className, children }: { className?: string; children: Re
 }
 
 export function CardTitle({ className, children }: { className?: string; children: ReactNode }) {
-  return <h2 className={cn("text-base font-semibold", className)}>{children}</h2>;
+  return <h2 className={cn("text-[1.0625rem] font-semibold leading-tight", className)}>{children}</h2>;
 }

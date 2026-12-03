@@ -12,10 +12,10 @@ interface PageProps {
 
 export function Page({ title, description, actions, children }: PageProps) {
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div className="flex flex-col gap-5 md:gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-3xl">{title}</h1>
           {description && <p className="mt-1 text-sm text-content-2">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

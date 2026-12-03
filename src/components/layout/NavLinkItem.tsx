@@ -27,10 +27,16 @@ export function NavLinkItem({ item, variant }: NavLinkItemProps) {
       >
         {({ isActive }) => (
           <>
-            <span className={cn("transition-transform duration-150", isActive && "scale-110")}>
-              <Icon size={23} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden />
+            <span
+              className={cn(
+                "flex items-center justify-center rounded-[0.75rem] px-3.5 py-[3px]",
+                "transition-all duration-200",
+                isActive ? "bg-accent/[0.12]" : "",
+              )}
+            >
+              <Icon size={22} strokeWidth={isActive ? 2.4 : 1.8} aria-hidden />
             </span>
-            <span>{item.label}</span>
+            <span className={cn(isActive ? "font-semibold" : "font-medium")}>{item.label}</span>
           </>
         )}
       </NavLink>
