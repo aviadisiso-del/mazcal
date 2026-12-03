@@ -87,7 +87,7 @@ export function ReportDialog({
           value={text}
           rows={14}
           onFocus={(event) => event.currentTarget.select()}
-          className="w-full resize-y rounded-field border border-separator-strong bg-surface-2 px-3.5 py-3 font-mono text-xs leading-relaxed"
+          className="w-full resize-y rounded-field border border-separator-strong bg-surface-2 px-3.5 py-3 text-sm leading-relaxed"
         />
       </div>
     </Modal>
