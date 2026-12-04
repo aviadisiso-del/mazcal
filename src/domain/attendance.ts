@@ -254,7 +254,7 @@ export function missingFields(entry: AttendanceEntry): MissingField[] {
 
   switch (entry.status) {
     case "late":
-      if (!imported && !entry.leave_time) missing.push("late_minutes");
+      if (!imported && entry.late_minutes == null) missing.push("late_minutes");
       if (entry.justified === null || entry.justified === undefined) missing.push("justified");
       break;
 
