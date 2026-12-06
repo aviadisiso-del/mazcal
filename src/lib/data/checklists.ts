@@ -5,6 +5,7 @@ import { db } from "@/lib/db/local";
 import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
 import { membersOfGroup } from "./queries";
+import { sortPeople } from "@/domain/roles";
 import type { ChecklistRow, ChecklistItemRow } from "@/lib/supabase/database.types";
 
 export interface ChecklistView extends ChecklistRow {
@@ -63,23 +64,34 @@ export function useChecklistPeople(
     const group = await db.groups.get(groupId);
     if (!group || group.deleted_at) return [];
 
-    const [memberIds, people, items] = await Promise.all([
+    const [memberIds, people, roleRows, items] = await Promise.all([
       membersOfGroup(group),
       db.people.filter((p) => !p.deleted_at).toArray(),
+      db.person_roles.toArray(),
       db.checklist_items.where("checklist_id").equals(checklistId).toArray(),
     ]);
 
     const memberSet = new Set(memberIds);
     const checkedSet = new Set(items.filter((i) => i.checked).map((i) => i.person_id));
 
-    return people
-      .filter((p) => memberSet.has(p.id))
-      .map((p) => ({
-        personId: p.id,
-        personName: p.name,
-        checked: checkedSet.has(p.id),
-      }))
-      .sort((a, b) => a.personName.localeCompare(b.personName, "he"));
+    const rolesByPerson = new Map<string, string[]>();
+    for (const row of roleRows) {
+      const list = rolesByPerson.get(row.person_id) ?? [];
+      list.push(row.role);
+      rolesByPerson.set(row.person_id, list);
+    }
+
+    const sorted = sortPeople(
+      people
+        .filter((p) => memberSet.has(p.id))
+        .map((p) => ({ ...p, roles: rolesByPerson.get(p.id) ?? [] })),
+    );
+
+    return sorted.map((p) => ({
+      personId: p.id,
+      personName: p.name,
+      checked: checkedSet.has(p.id),
+    }));
   }, [checklistId, groupId]);
 }
 

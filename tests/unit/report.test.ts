@@ -4,12 +4,12 @@ import { DEFAULT_POLICY } from "@/domain/attendance";
 import { buildReport, formatDate, whatsappLink, type ReportPerson } from "@/domain/report";
 
 const people: ReportPerson[] = [
-  { name: "דנה", entry: { status: "present" } },
-  { name: "יוסי", entry: { status: "late", late_minutes: 15, justified: true } },
-  { name: "רות", entry: { status: "early_leave", leave_time: "20:30:00", justified: false } },
-  { name: "אבי", entry: { status: "absent", justified: false, reason: "עבודה" } },
-  { name: "נועה", entry: { status: "no_answer", arrived: false } },
-  { name: "תמר", entry: { status: "unset" } },
+  { id: "1", name: "דנה", entry: { status: "present" } },
+  { id: "2", name: "יוסי", entry: { status: "late", late_minutes: 15, justified: true } },
+  { id: "3", name: "רות", entry: { status: "early_leave", leave_time: "20:30:00", justified: false } },
+  { id: "4", name: "אבי", entry: { status: "absent", justified: false, reason: "עבודה" } },
+  { id: "5", name: "נועה", entry: { status: "no_answer", arrived: false } },
+  { id: "6", name: "תמר", entry: { status: "unset" } },
 ];
 
 const options = { title: "מליאה", date: "2026-11-05", showTotals: true };
