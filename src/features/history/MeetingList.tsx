@@ -100,30 +100,48 @@ export function MeetingList({ group }: MeetingListProps) {
         .map((p) => ({ ...p, roles: rolesByPerson.get(p.id) ?? [] })),
     );
 
-    const exportMeetings = await Promise.all(
+    const rawExports = await Promise.all(
       meetings.map(async (m) => {
         const rows = await db.attendance.where("meeting_id").equals(m.id).toArray();
-        // deduplicate by person_id — keep last seen
-        const byPerson = new Map<string, typeof rows[0]>();
-        for (const r of rows) byPerson.set(r.person_id, r);
-        return {
-          meeting: m,
-          attendance: [...byPerson.values()].map((r) => ({
-            personId: r.person_id,
-            entry: {
-              status: r.status,
-              justified: r.justified,
-              late_minutes: r.late_minutes,
-              leave_time: r.leave_time,
-              arrived: r.arrived,
-              reason: r.reason,
-              notes: r.notes,
-              source_label: r.source_label,
-            } as AttendanceEntry,
-          })),
-        };
+        return { meeting: m, rows };
       }),
     );
+
+    // Duplicate saves of the same meeting (same date and name) become one column,
+    // and each person takes their most recently updated record across the duplicates.
+    const mergedByMeeting = new Map<
+      string,
+      { meeting: (typeof meetings)[number]; byPerson: Map<string, { updatedAt: string; entry: AttendanceEntry }> }
+    >();
+    for (const { meeting, rows } of rawExports) {
+      const key = `${meeting.date}::${meeting.name}`;
+      let group = mergedByMeeting.get(key);
+      if (!group) {
+        group = { meeting, byPerson: new Map() };
+        mergedByMeeting.set(key, group);
+      }
+      for (const r of rows) {
+        const prev = group.byPerson.get(r.person_id);
+        if (prev && prev.updatedAt >= r.updated_at) continue;
+        group.byPerson.set(r.person_id, {
+          updatedAt: r.updated_at,
+          entry: {
+            status: r.status,
+            justified: r.justified,
+            late_minutes: r.late_minutes,
+            leave_time: r.leave_time,
+            arrived: r.arrived,
+            reason: r.reason,
+            notes: r.notes,
+            source_label: r.source_label,
+          } as AttendanceEntry,
+        });
+      }
+    }
+    const exportMeetings = [...mergedByMeeting.values()].map((g) => ({
+      meeting: g.meeting,
+      attendance: [...g.byPerson.entries()].map(([personId, r]) => ({ personId, entry: r.entry })),
+    }));
 
     // only include people who appear in at least one of the exported meetings
     const attendingIds = new Set(
