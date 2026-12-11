@@ -81,24 +81,46 @@ export function useGroupRecords(
       .filter((m) => !m.deleted_at)
       .toArray();
 
-    // deduplicate by id in case of sync duplicates
-    const seen = new Set<string>();
-    const meetings = rawMeetings.filter((m) => {
-      if (seen.has(m.id)) return false;
-      seen.add(m.id);
-      return true;
-    });
+    // Group meetings by (date, name) so that duplicate saves of the same meeting
+    // (e.g. after a sync failure) are treated as one logical meeting.
+    // Keep the representative with the latest updated_at; collect all IDs for attendance.
+    const contentGroups = new Map<string, { rep: typeof rawMeetings[0]; allIds: string[] }>();
+    for (const m of rawMeetings) {
+      const key = `${m.date}::${m.name}`;
+      const existing = contentGroups.get(key);
+      if (!existing) {
+        contentGroups.set(key, { rep: m, allIds: [m.id] });
+      } else {
+        existing.allIds.push(m.id);
+        if (m.updated_at > existing.rep.updated_at) existing.rep = m;
+      }
+    }
 
-    const meetingIds = meetings.map((m) => m.id);
+    // Canonical meeting list (one per logical meeting)
+    const meetings = [...contentGroups.values()].map((g) => g.rep);
+    // All meeting IDs including duplicates, mapped to their canonical ID
+    const allMeetingIds = [...contentGroups.values()].flatMap((g) => g.allIds);
+    const canonicalId = new Map<string, string>();
+    for (const { rep, allIds } of contentGroups.values()) {
+      for (const id of allIds) canonicalId.set(id, rep.id);
+    }
+
+    if (allMeetingIds.length === 0) return new Map();
+
     const rawAttendance = await db.attendance
       .where("meeting_id")
-      .anyOf(meetingIds)
+      .anyOf(allMeetingIds)
       .toArray();
 
-    // deduplicate attendance by (meeting_id, person_id) — keep last seen
+    // Deduplicate attendance by (canonical_meeting_id, person_id) — keep most recently updated
     const attendanceMap = new Map<string, typeof rawAttendance[0]>();
     for (const r of rawAttendance) {
-      attendanceMap.set(`${r.meeting_id}::${r.person_id}`, r);
+      const canon = canonicalId.get(r.meeting_id) ?? r.meeting_id;
+      const key = `${canon}::${r.person_id}`;
+      const existing = attendanceMap.get(key);
+      if (!existing || (r.updated_at ?? "") > (existing.updated_at ?? "")) {
+        attendanceMap.set(key, r);
+      }
     }
     const allAttendance = [...attendanceMap.values()];
 
@@ -106,11 +128,12 @@ export function useGroupRecords(
     const byPerson = new Map<string, AttendanceRecord[]>();
 
     for (const r of allAttendance) {
-      const meeting = meetingMap.get(r.meeting_id);
+      const canon = canonicalId.get(r.meeting_id) ?? r.meeting_id;
+      const meeting = meetingMap.get(canon);
       if (!meeting) continue;
       const records = byPerson.get(r.person_id) ?? [];
       records.push({
-        meetingId: r.meeting_id,
+        meetingId: canon,
         meetingDate: meeting.date,
         entry: {
           status: r.status,
