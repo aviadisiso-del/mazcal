@@ -103,9 +103,12 @@ export function MeetingList({ group }: MeetingListProps) {
     const exportMeetings = await Promise.all(
       meetings.map(async (m) => {
         const rows = await db.attendance.where("meeting_id").equals(m.id).toArray();
+        // deduplicate by person_id — keep last seen
+        const byPerson = new Map<string, typeof rows[0]>();
+        for (const r of rows) byPerson.set(r.person_id, r);
         return {
           meeting: m,
-          attendance: rows.map((r) => ({
+          attendance: [...byPerson.values()].map((r) => ({
             personId: r.person_id,
             entry: {
               status: r.status,
@@ -122,10 +125,16 @@ export function MeetingList({ group }: MeetingListProps) {
       }),
     );
 
+    // only include people who appear in at least one of the exported meetings
+    const attendingIds = new Set(
+      exportMeetings.flatMap((m) => m.attendance.map((a) => a.personId)),
+    );
+    const filteredPeople = people.filter((p) => attendingIds.has(p.id));
+
     const blob = await exportHistoryToExcel({
       groupName: group.name,
       meetings: exportMeetings,
-      people,
+      people: filteredPeople,
       policy,
     });
     downloadBlob(blob, `${group.name} - היסטוריה.xlsx`);
