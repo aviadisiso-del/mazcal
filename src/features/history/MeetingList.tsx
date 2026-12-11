@@ -96,7 +96,6 @@ export function MeetingList({ group }: MeetingListProps) {
     }
     const people = sortPeople(
       allPeople
-        .filter((p) => !p.deleted_at)
         .map((p) => ({ ...p, roles: rolesByPerson.get(p.id) ?? [] })),
     );
 

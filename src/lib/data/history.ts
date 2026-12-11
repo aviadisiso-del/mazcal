@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db/local";
 import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
+import type { AttendanceEntry } from "@/domain/attendance";
 import type { AttendanceRow, MeetingRow, PersonRow } from "@/lib/supabase/database.types";
 
 import { membersOfGroup } from "./queries";
@@ -121,6 +122,7 @@ export interface HistoryActions {
   updateMeeting: (id: string, patch: { name?: string; date?: string; notes?: string | null }) => Promise<void>;
   deleteMeeting: (id: string) => Promise<void>;
   restoreMeeting: (id: string) => Promise<void>;
+  setMeetingEntry: (meetingId: string, personId: string, entry: AttendanceEntry) => Promise<void>;
 }
 
 export function useHistoryActions(): HistoryActions {
@@ -159,6 +161,48 @@ export function useHistoryActions(): HistoryActions {
       await sync.mutate("meetings", { ...current, deleted_at: null });
     };
 
-    return { updateMeeting, deleteMeeting, restoreMeeting };
+    const setMeetingEntry: HistoryActions["setMeetingEntry"] = async (meetingId, personId, entry) => {
+      const owner = requireOwner();
+      const existing = await db.attendance
+        .where("[meeting_id+person_id]")
+        .equals([meetingId, personId])
+        .first();
+      await sync.mutate("attendance", {
+        id: existing?.id ?? crypto.randomUUID(),
+        owner_id: existing?.owner_id ?? owner,
+        meeting_id: meetingId,
+        person_id: personId,
+        status: entry.status,
+        justified: entry.justified ?? null,
+        late_minutes: entry.late_minutes ?? null,
+        leave_time: entry.leave_time ?? null,
+        arrived: entry.arrived ?? null,
+        reason: existing?.reason ?? null,
+        notes: existing?.notes ?? null,
+        late_counts_as_absence: existing?.late_counts_as_absence ?? false,
+        source_label: entry.source_label ?? null,
+        created_at: existing?.created_at ?? new Date().toISOString(),
+      });
+    };
+
+    return { updateMeeting, deleteMeeting, restoreMeeting, setMeetingEntry };
   }, [requireOwner]);
+}
+
+/** חברי הקבוצה הפעילים שאין להם רשומה בישיבה. */
+export function useMissingMembers(meeting: MeetingRow | undefined): PersonRow[] | undefined {
+  return useLiveQuery(async () => {
+    if (!meeting) return [];
+    const group = await db.groups.get(meeting.group_id);
+    if (!group) return [];
+    const [memberIds, rows] = await Promise.all([
+      membersOfGroup(group),
+      db.attendance.where("meeting_id").equals(meeting.id).toArray(),
+    ]);
+    const have = new Set(rows.map((r) => r.person_id));
+    const people = await db.people.bulkGet([...memberIds].filter((id) => !have.has(id)));
+    return people
+      .filter((p): p is PersonRow => Boolean(p) && !p!.deleted_at)
+      .sort((a, b) => a.name.localeCompare(b.name, "he"));
+  }, [meeting?.id, meeting?.group_id]);
 }

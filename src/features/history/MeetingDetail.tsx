@@ -8,6 +8,8 @@ import { useToast } from "@/components/ui/Toast";
 import { formatDate } from "@/domain/dates";
 import {
   labelOf,
+  entryFromLabel,
+  EXCEL_LABELS,
   LABEL_COLORS,
   DEFAULT_POLICY,
   type AttendanceEntry,
@@ -15,7 +17,12 @@ import {
   type PolicySettings,
   countComing,
 } from "@/domain/attendance";
-import { useMeetingAttendance, useHistoryActions, type AttendanceView } from "@/lib/data/history";
+import {
+  useMeetingAttendance,
+  useHistoryActions,
+  useMissingMembers,
+  type AttendanceView,
+} from "@/lib/data/history";
 import { useSettings } from "@/lib/data/queries";
 import { labelChipStyle } from "@/features/attendance/statusStyle";
 import type { MeetingRow } from "@/lib/supabase/database.types";
@@ -57,6 +64,24 @@ function StatusChip({ entry, policy }: { entry: AttendanceEntry; policy: PolicyS
   );
 }
 
+function LabelPicker({ value, onPick }: { value: string; onPick: (label: string) => void }) {
+  return (
+    <select
+      aria-label="שינוי סטטוס"
+      value={value}
+      onChange={(e) => e.target.value && onPick(e.target.value)}
+      className="max-w-28 shrink-0 rounded-field border border-separator-strong bg-bg-elevated px-1.5 py-1 text-xs"
+    >
+      <option value="">שינוי…</option>
+      {EXCEL_LABELS.map((l) => (
+        <option key={l} value={l}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 function DetailLine({ label, value }: { label: string; value: string | number | null | undefined }) {
   if (value === null || value === undefined || value === "") return null;
   return (
@@ -77,6 +102,15 @@ export function MeetingDetail({ meeting, open, onOpenChange, onDeleted }: Meetin
   const policy: PolicySettings = settings
     ? { late_threshold_minutes: settings.late_threshold_minutes, late_over_threshold_mode: settings.late_over_threshold_mode }
     : DEFAULT_POLICY;
+
+  const missing = useMissingMembers(open ? meeting : undefined);
+
+  const pick = async (personId: string, label: string) => {
+    const entry = entryFromLabel(label);
+    if (!entry) return;
+    await actions.setMeetingEntry(meeting.id, personId, entry);
+    toast({ message: "הנוכחות עודכנה", tone: "success" });
+  };
 
   const entries = (attendance ?? []).map((a) => entryFromAttendance(a));
   const coming = countComing(entries);
@@ -109,8 +143,9 @@ export function MeetingDetail({ meeting, open, onOpenChange, onDeleted }: Meetin
       if (list) list.push(r.role);
       else rolesByPerson.set(r.person_id, [r.role]);
     }
+    const attended = new Set((attendance ?? []).map((a) => a.person_id));
     const activePeople = allPeople
-      .filter((p) => !p.deleted_at)
+      .filter((p) => !p.deleted_at || attended.has(p.id))
       .map((p) => ({ ...p, roles: rolesByPerson.get(p.id) ?? [] }));
 
     const blob = await exportHistoryToExcel({
@@ -183,10 +218,33 @@ export function MeetingDetail({ meeting, open, onOpenChange, onDeleted }: Meetin
                     </div>
                   </div>
                   <StatusChip entry={entry} policy={policy} />
+                  <LabelPicker
+                    value={entry.source_label || labelOf(entry, policy)}
+                    onPick={(label) => void pick(a.person_id, label)}
+                  />
                 </li>
               );
             })}
           </ul>
+        )}
+
+        {missing && missing.length > 0 && (
+          <div className="mt-4">
+            <p className="mb-1 text-sm font-semibold text-content-2">
+              חסרים בישיבה ({missing.length})
+            </p>
+            <ul className="divide-y divide-separator">
+              {missing.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-2 py-2.5">
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    <bdi>{p.name}</bdi>
+                  </span>
+                  <span className="text-xs text-content-3">אין רשומה</span>
+                  <LabelPicker value="" onPick={(label) => void pick(p.id, label)} />
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </Modal>
 
