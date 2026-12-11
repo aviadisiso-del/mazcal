@@ -37,8 +37,13 @@ export function usePolicyRules(): PolicyRuleRow[] | undefined {
 export function usePersonRecords(personId: string | undefined): AttendanceRecord[] | undefined {
   return useLiveQuery(async () => {
     if (!personId) return [];
-    const rows = await db.attendance.where("person_id").equals(personId).toArray();
-    const meetingIds = [...new Set(rows.map((r) => r.meeting_id))];
+    const rawRows = await db.attendance.where("person_id").equals(personId).toArray();
+    // deduplicate by meeting_id — keep last seen
+    const rowMap = new Map<string, typeof rawRows[0]>();
+    for (const r of rawRows) rowMap.set(r.meeting_id, r);
+    const rows = [...rowMap.values()];
+
+    const meetingIds = rows.map((r) => r.meeting_id);
     const meetings = await db.meetings.bulkGet(meetingIds);
     const meetingMap = new Map(meetings.filter(Boolean).map((m) => [m!.id, m!]));
 
@@ -85,10 +90,17 @@ export function useGroupRecords(
     });
 
     const meetingIds = meetings.map((m) => m.id);
-    const allAttendance = await db.attendance
+    const rawAttendance = await db.attendance
       .where("meeting_id")
       .anyOf(meetingIds)
       .toArray();
+
+    // deduplicate attendance by (meeting_id, person_id) — keep last seen
+    const attendanceMap = new Map<string, typeof rawAttendance[0]>();
+    for (const r of rawAttendance) {
+      attendanceMap.set(`${r.meeting_id}::${r.person_id}`, r);
+    }
+    const allAttendance = [...attendanceMap.values()];
 
     const meetingMap = new Map(meetings.map((m) => [m.id, m]));
     const byPerson = new Map<string, AttendanceRecord[]>();
