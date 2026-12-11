@@ -8,13 +8,14 @@ import { isExcelLabel, LABEL_COLORS, type ExcelLabel } from "@/domain/attendance
 
 interface PersonCardProps {
   personId: string;
+  groupId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function PersonCard({ personId, open, onOpenChange }: PersonCardProps) {
+export function PersonCard({ personId, groupId, open, onOpenChange }: PersonCardProps) {
   const person = usePerson(personId);
-  const records = usePersonRecords(personId);
+  const records = usePersonRecords(personId, groupId);
   const policy = usePolicy();
 
   if (!person || !records) return null;

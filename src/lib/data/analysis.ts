@@ -34,9 +34,12 @@ export function usePolicyRules(): PolicyRuleRow[] | undefined {
   }, []);
 }
 
-export function usePersonRecords(personId: string | undefined): AttendanceRecord[] | undefined {
+export function usePersonRecords(
+  personId: string | undefined,
+  groupId: string | undefined,
+): AttendanceRecord[] | undefined {
   return useLiveQuery(async () => {
-    if (!personId) return [];
+    if (!personId || !groupId) return [];
     const rawRows = await db.attendance.where("person_id").equals(personId).toArray();
     // deduplicate by meeting_id — keep last seen
     const rowMap = new Map<string, typeof rawRows[0]>();
@@ -50,7 +53,7 @@ export function usePersonRecords(personId: string | undefined): AttendanceRecord
     return rows
       .filter((r) => {
         const m = meetingMap.get(r.meeting_id);
-        return m && !m.deleted_at;
+        return m && !m.deleted_at && m.group_id === groupId;
       })
       .map((r) => ({
         meetingId: r.meeting_id,
@@ -67,7 +70,7 @@ export function usePersonRecords(personId: string | undefined): AttendanceRecord
           source_label: r.source_label,
         },
       }));
-  }, [personId]);
+  }, [personId, groupId]);
 }
 
 export function useGroupRecords(

@@ -179,6 +179,7 @@ export function GroupAnalytics({ group }: { group: GroupRow }) {
       {selectedPerson && (
         <PersonCard
           personId={selectedPerson}
+          groupId={group.id}
           open={Boolean(selectedPerson)}
           onOpenChange={(open) => { if (!open) setSelectedPerson(null); }}
         />
