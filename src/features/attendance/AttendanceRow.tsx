@@ -194,9 +194,29 @@ export function AttendanceRow({
         entry.status === "absent" ||
         entry.status === "no_answer") && (
         <div className="flex flex-wrap items-center gap-2 rounded-field bg-surface-2 px-2.5 py-2">
-          {(entry.status === "late" || entry.status === "early_leave") && (
+          {entry.status === "late" && (
+            <label className="flex flex-1 items-center gap-2 rounded-lg border border-separator-strong bg-bg-elevated px-3 py-2 text-sm">
+              <Clock size={16} className="shrink-0 text-content-3" aria-hidden />
+              <span className="text-content-2">דקות איחור</span>
+              <input
+                type="number"
+                min={1}
+                inputMode="numeric"
+                dir="ltr"
+                value={entry.late_minutes ?? ""}
+                onChange={(e) => {
+                  const minutes = parseInt(e.target.value, 10);
+                  onChange({ ...entry, late_minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : null });
+                }}
+                className="ms-auto w-20 bg-transparent text-end tabular-nums font-medium text-content outline-none"
+                aria-label="דקות איחור"
+              />
+            </label>
+          )}
+
+          {entry.status === "early_leave" && (
             <TimePickerField
-              label={entry.status === "late" ? "שעת הגעה" : "שעת יציאה"}
+              label="שעת יציאה"
               value={entry.leave_time ?? null}
               onChange={(val) => onChange({ ...entry, leave_time: val })}
             />

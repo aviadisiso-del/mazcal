@@ -238,7 +238,7 @@ export function isExcelLabel(value: string): value is ExcelLabel {
 export type MissingField = "late_minutes" | "leave_time" | "justified" | "arrived";
 
 export const MISSING_FIELD_LABEL: Record<MissingField, string> = {
-  late_minutes: "שעת הגעה",
+  late_minutes: "דקות איחור",
   leave_time: "שעה",
   justified: "מוצדק/ת או לא",
   arrived: "הגיע/ה בפועל או לא",
