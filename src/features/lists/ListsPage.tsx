@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { CheckSquare, ChevronLeft, Plus, Trash2, Copy, Square, CheckCircle } from "lucide-react";
+import { CheckSquare, ChevronLeft, Plus, Trash2, Copy, Square, CheckCircle, Pin, PinOff } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Page, EmptyState } from "@/components/ui/Page";
@@ -116,11 +116,27 @@ function GroupListsView({
               >
                 <CheckSquare size={18} className="shrink-0 text-accent" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{list.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium">{list.name}</span>
+                    {list.pinnedAt && (
+                      <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-accent">
+                        מוצמדת
+                      </span>
+                    )}
+                  </span>
                   <span className="text-xs text-content-3">
                     {list.checkedCount} מתוך {list.totalCount}
                   </span>
                 </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void actions.setPinned(list.id, !list.pinnedAt)}
+                aria-label={list.pinnedAt ? "ביטול הצמדה" : "הצמד למעלה"}
+                title={list.pinnedAt ? "ביטול הצמדה" : "הצמד למעלה"}
+                className={`transition-colors ${list.pinnedAt ? "text-accent" : "text-content-3 hover:text-accent"}`}
+              >
+                {list.pinnedAt ? <PinOff size={16} /> : <Pin size={16} />}
               </button>
               <button
                 type="button"
