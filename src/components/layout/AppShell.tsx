@@ -1,7 +1,7 @@
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 
 import { UpdatePrompt } from "@/components/UpdatePrompt";
-import { PinnedReminder } from "@/features/lists/PinnedReminder";
+import { OpenMeetingsReminder } from "@/features/attendance/OpenMeetingsReminder";
 
 import { BottomNav } from "./BottomNav";
 import { MobileHeader } from "./MobileHeader";
@@ -29,7 +29,7 @@ export function AppShell() {
           key={pathname}
           className="mx-auto w-full max-w-5xl px-4 pt-4 pb-24 md:px-8 md:pt-8 md:pb-10 motion-safe:animate-[mazcal-page-in_220ms_cubic-bezier(0.32,0.72,0,1)]"
         >
-          <PinnedReminder />
+          <OpenMeetingsReminder />
           <Outlet />
         </main>
         <SiteFooter className="mb-20 md:mb-0" />

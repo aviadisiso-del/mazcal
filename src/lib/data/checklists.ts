@@ -11,44 +11,6 @@ import type { ChecklistRow, ChecklistItemRow } from "@/lib/supabase/database.typ
 export interface ChecklistView extends ChecklistRow {
   checkedCount: number;
   totalCount: number;
-  /** מתי הוצמדה למעלה, או null אם לא מוצמדת. */
-  pinnedAt: Date | null;
-}
-
-export interface PinnedChecklistView extends ChecklistView {
-  groupKey: string;
-  groupName: string;
-}
-
-// A pinned list stores minus its pin time in Unix seconds in sort_order, so no schema change is needed.
-export function pinnedAtOf(sortOrder: number): Date | null {
-  return sortOrder < 0 ? new Date(-sortOrder * 1000) : null;
-}
-
-/** כל הרשימות המוצמדות שעוד לא הושלמו, מכל הקבוצות. */
-export function usePinnedChecklists(): PinnedChecklistView[] | undefined {
-  return useLiveQuery(async () => {
-    const lists = await db.checklists.filter((c) => !c.deleted_at && c.sort_order < 0).toArray();
-    const result: PinnedChecklistView[] = [];
-    for (const list of lists) {
-      if (!list.group_id) continue;
-      const group = await db.groups.get(list.group_id);
-      if (!group || group.deleted_at) continue;
-      const memberIds = new Set(await membersOfGroup(group));
-      const items = await db.checklist_items.where("checklist_id").equals(list.id).toArray();
-      const checkedCount = items.filter((i) => i.checked && memberIds.has(i.person_id)).length;
-      if (checkedCount >= memberIds.size) continue;
-      result.push({
-        ...list,
-        checkedCount,
-        totalCount: memberIds.size,
-        pinnedAt: pinnedAtOf(list.sort_order),
-        groupKey: group.system_key ?? group.id,
-        groupName: group.name,
-      });
-    }
-    return result.sort((a, b) => a.sort_order - b.sort_order);
-  }, []);
 }
 
 export interface ChecklistPersonView {
@@ -86,10 +48,9 @@ export function useChecklists(groupId: string | undefined): ChecklistView[] | un
           ...list,
           checkedCount: listItems.filter((i) => i.checked && memberIds.has(i.person_id)).length,
           totalCount: memberIds.size,
-          pinnedAt: pinnedAtOf(list.sort_order),
         };
       })
-      .sort((a, b) => a.sort_order - b.sort_order || b.created_at.localeCompare(a.created_at));
+      .sort((a, b) => a.sort_order - b.sort_order);
   }, [groupId]);
 }
 
@@ -141,7 +102,6 @@ export interface ChecklistActions {
   togglePerson: (checklistId: string, personId: string, checked: boolean) => Promise<void>;
   checkAll: (checklistId: string, groupId: string) => Promise<void>;
   uncheckAll: (checklistId: string, groupId: string) => Promise<void>;
-  setPinned: (id: string, pinned: boolean) => Promise<void>;
 }
 
 export function useChecklistActions(): ChecklistActions {
@@ -241,16 +201,6 @@ export function useChecklistActions(): ChecklistActions {
       await sync.mutateMany("checklist_items", rows);
     };
 
-    const setPinned: ChecklistActions["setPinned"] = async (id, pinned) => {
-      requireOwner();
-      const current = await db.checklists.get(id);
-      if (!current) return;
-      await sync.mutate("checklists", {
-        ...current,
-        sort_order: pinned ? -Math.floor(Date.now() / 1000) : 0,
-      });
-    };
-
-    return { addChecklist, deleteChecklist, renameChecklist, togglePerson, checkAll, uncheckAll, setPinned };
+    return { addChecklist, deleteChecklist, renameChecklist, togglePerson, checkAll, uncheckAll };
   }, [requireOwner]);
 }

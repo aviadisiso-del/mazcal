@@ -4,7 +4,10 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db, tableOf } from "@/lib/db/local";
 import { sync } from "@/lib/sync/engine";
 import { useAuth } from "@/lib/auth";
-import type { AttendanceEntry } from "@/domain/attendance";
+import { missingFields, type AttendanceEntry } from "@/domain/attendance";
+
+/** ישיבה ששמורה בצד ועוד לא הושלמה מסומנת כך ב-import_key. */
+export const OPEN_MEETING_PREFIX = "open:";
 import type { DraftAttendanceRow, DraftRow } from "@/lib/supabase/database.types";
 
 /** הטיוטה של הישיבה הפעילה בקבוצה: שם, תאריך והערה. */
@@ -63,6 +66,8 @@ export interface AttendanceActions {
     date: string;
     notes: string | null;
     people: Array<{ personId: string; entry: AttendanceEntry }>;
+    /** שמירה בצד: נשמרים רק הסימונים השלמים, והישיבה נשארת פתוחה להשלמה. */
+    open?: boolean;
   }) => Promise<string>;
 }
 
@@ -166,6 +171,7 @@ export function useAttendanceActions(): AttendanceActions {
       date,
       notes,
       people,
+      open = false,
     }) => {
       const owner = requireOwner();
       const meetingId = crypto.randomUUID();
@@ -179,12 +185,16 @@ export function useAttendanceActions(): AttendanceActions {
         date,
         notes: notes?.trim() || null,
         import_batch_id: null,
-        import_key: null,
+        import_key: open ? `${OPEN_MEETING_PREFIX}${meetingId}` : null,
         created_at: now,
         deleted_at: null,
       };
 
-      const attendance = people.map(({ personId, entry }) => ({
+      const saved = open
+        ? people.filter(({ entry }) => entry.status !== "unset" && missingFields(entry).length === 0)
+        : people;
+
+      const attendance = saved.map(({ personId, entry }) => ({
         id: crypto.randomUUID(),
         owner_id: owner,
         meeting_id: meetingId,

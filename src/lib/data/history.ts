@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import type { AttendanceEntry } from "@/domain/attendance";
 import type { AttendanceRow, MeetingRow, PersonRow } from "@/lib/supabase/database.types";
 
+import { OPEN_MEETING_PREFIX } from "./attendance";
 import { membersOfGroup } from "./queries";
 
 export interface MeetingView extends MeetingRow {
@@ -183,10 +184,54 @@ export function useHistoryActions(): HistoryActions {
         source_label: entry.source_label ?? null,
         created_at: existing?.created_at ?? new Date().toISOString(),
       });
+
+      const meeting = await db.meetings.get(meetingId);
+      if (meeting?.import_key?.startsWith(OPEN_MEETING_PREFIX) && (await missingCount(meeting)) === 0) {
+        await sync.mutate("meetings", { ...meeting, import_key: null });
+      }
     };
 
     return { updateMeeting, deleteMeeting, restoreMeeting, setMeetingEntry };
   }, [requireOwner]);
+}
+
+async function missingCount(meeting: MeetingRow): Promise<number> {
+  const group = await db.groups.get(meeting.group_id);
+  if (!group) return 0;
+  const [memberIds, rows] = await Promise.all([
+    membersOfGroup(group),
+    db.attendance.where("meeting_id").equals(meeting.id).toArray(),
+  ]);
+  const have = new Set(rows.map((r) => r.person_id));
+  const people = await db.people.bulkGet([...memberIds].filter((id) => !have.has(id)));
+  return people.filter((p) => p && !p.deleted_at).length;
+}
+
+export interface OpenMeetingView extends MeetingRow {
+  groupKey: string;
+  groupName: string;
+  missing: number;
+}
+
+/** ישיבות ששמורות בצד ועוד חסרים בהן אנשים, מכל הקבוצות. */
+export function useOpenMeetings(): OpenMeetingView[] | undefined {
+  return useLiveQuery(async () => {
+    const meetings = await db.meetings
+      .filter((m) => !m.deleted_at && Boolean(m.import_key?.startsWith(OPEN_MEETING_PREFIX)))
+      .toArray();
+    const result: OpenMeetingView[] = [];
+    for (const meeting of meetings) {
+      const group = await db.groups.get(meeting.group_id);
+      if (!group || group.deleted_at) continue;
+      result.push({
+        ...meeting,
+        groupKey: group.system_key ?? group.id,
+        groupName: group.name,
+        missing: await missingCount(meeting),
+      });
+    }
+    return result.sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }, []);
 }
 
 /** חברי הקבוצה הפעילים שאין להם רשומה בישיבה. */

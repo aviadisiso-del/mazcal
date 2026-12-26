@@ -14,6 +14,8 @@ interface SaveMeetingDialogProps {
   totalCount: number;
   onSave: (values: { name: string; date: string; notes: string }) => Promise<void>;
   onDateChange?: (date: string) => void;
+  setAside?: boolean;
+  incompleteCount?: number;
 }
 
 export function SaveMeetingDialog({
@@ -26,6 +28,8 @@ export function SaveMeetingDialog({
   totalCount,
   onSave,
   onDateChange,
+  setAside = false,
+  incompleteCount = 0,
 }: SaveMeetingDialogProps) {
   const [name, setName] = useState(defaultName);
   const [date, setDate] = useState(defaultDate);
@@ -63,8 +67,12 @@ export function SaveMeetingDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="שמירת הישיבה"
-      description="התמונה הזאת תישמר בהיסטוריה, והרשימה תתאפס"
+      title={setAside ? "שמירה בצד" : "שמירת הישיבה"}
+      description={
+        setAside
+          ? `${incompleteCount} חסרים יישארו פתוחים להשלמה בהיסטוריה. הרשימה תתאפס לשבוע הבא, ותקבל תזכורת כל יום עד שתשלים`
+          : "התמונה הזאת תישמר בהיסטוריה, והרשימה תתאפס"
+      }
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={saving}>
@@ -108,7 +116,11 @@ export function SaveMeetingDialog({
         />
 
         <p className="rounded-field bg-surface-2 px-3.5 py-3 text-sm text-content-2">
-          נשמרים <span className="font-semibold text-content">{totalCount}</span> סימונים, ומתוכם{" "}
+          נשמרים{" "}
+          <span className="font-semibold text-content">
+            {setAside ? totalCount - incompleteCount : totalCount}
+          </span>{" "}
+          סימונים, ומתוכם{" "}
           <span className="font-semibold text-content">{comingCount}</span> מגיעים/ות.
         </p>
       </div>

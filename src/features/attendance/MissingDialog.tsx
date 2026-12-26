@@ -15,20 +15,31 @@ interface MissingDialogProps {
   onOpenChange: (open: boolean) => void;
   people: readonly MissingPerson[];
   onJump: (personId: string) => void;
+  onSetAside: () => void;
 }
 
 /** אי אפשר לשמור ישיבה כשחסרים פרטי חובה — כאן רואים למי חסר מה. */
-export function MissingDialog({ open, onOpenChange, people, onJump }: MissingDialogProps) {
+export function MissingDialog({ open, onOpenChange, people, onJump, onSetAside }: MissingDialogProps) {
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
       title="חסרים פרטים"
-      description={`צריך להשלים ${people.length === 1 ? "פרט אחד" : `${people.length} רשומות`} לפני השמירה`}
+      description={`צריך להשלים ${people.length === 1 ? "פרט אחד" : `${people.length} רשומות`} לפני השמירה, או לשמור בצד ולהשלים אחר כך`}
       footer={
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
-          סגירה
-        </Button>
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            סגירה
+          </Button>
+          <Button
+            onClick={() => {
+              onOpenChange(false);
+              onSetAside();
+            }}
+          >
+            שמור בצד והתחל שבוע חדש
+          </Button>
+        </>
       }
     >
       <ul className="flex flex-col">

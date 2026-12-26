@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Bell, Pin } from "lucide-react";
 
-import { usePinnedChecklists, type PinnedChecklistView } from "@/lib/data/checklists";
+import { formatDate } from "@/domain/dates";
+import { useOpenMeetings, type OpenMeetingView } from "@/lib/data/history";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -11,34 +12,33 @@ function todayKey(): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-function isOverdue(list: PinnedChecklistView, now: number): boolean {
-  return list.pinnedAt !== null && now - list.pinnedAt.getTime() > DAY_MS;
+function isOverdue(meeting: OpenMeetingView, now: number): boolean {
+  return now - new Date(meeting.created_at).getTime() > DAY_MS;
 }
 
-function notifyOncePerDay(lists: PinnedChecklistView[]): void {
+function notifyOncePerDay(meetings: OpenMeetingView[]): void {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   const today = todayKey();
-  for (const list of lists) {
-    const key = `mazcal:reminded:${list.id}`;
+  for (const meeting of meetings) {
+    const key = `mazcal:reminded:${meeting.id}`;
     try {
       if (localStorage.getItem(key) === today) continue;
       localStorage.setItem(key, today);
     } catch {
       continue;
     }
-    const left = list.totalCount - list.checkedCount;
-    new Notification("תזכורת: רשימה פתוחה", {
-      body: `"${list.name}" (${list.groupName}) עדיין לא הושלמה, נשארו ${left}.`,
-      tag: `mazcal-list-${list.id}`,
+    new Notification("תזכורת: נוכחות פתוחה", {
+      body: `${meeting.name} (${meeting.groupName}, ${formatDate(meeting.date)}) עדיין לא הושלמה, חסרים ${meeting.missing}.`,
+      tag: `mazcal-meeting-${meeting.id}`,
       lang: "he",
       dir: "rtl",
     });
   }
 }
 
-/** פס בראש כל עמוד לרשימות מוצמדות שלא הושלמו, ותזכורת יומית למי שמוצמדת יותר מיום. */
-export function PinnedReminder() {
-  const pinned = usePinnedChecklists();
+/** פס בראש כל עמוד לישיבות ששמורות בצד, ותזכורת יומית למי שפתוחה יותר מיום. */
+export function OpenMeetingsReminder() {
+  const open = useOpenMeetings();
   const [now, setNow] = useState(() => Date.now());
   const [permission, setPermission] = useState(() =>
     typeof Notification === "undefined" ? "unsupported" : Notification.permission,
@@ -49,13 +49,15 @@ export function PinnedReminder() {
     return () => clearInterval(timer);
   }, []);
 
-  const overdue = (pinned ?? []).filter((l) => isOverdue(l, now));
+  const overdue = (open ?? []).filter((m) => isOverdue(m, now));
+  const overdueKey = overdue.map((m) => m.id).join(",");
 
   useEffect(() => {
     if (overdue.length > 0) notifyOncePerDay(overdue);
-  }, [overdue.map((l) => l.id).join(","), now, permission]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overdueKey, now, permission]);
 
-  if (!pinned || pinned.length === 0) return null;
+  if (!open || open.length === 0) return null;
 
   const askPermission = async () => {
     if (typeof Notification === "undefined") return;
@@ -66,14 +68,14 @@ export function PinnedReminder() {
     <div className="mb-4 rounded-card border border-accent/30 bg-accent-soft px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Pin size={16} className="shrink-0 text-accent" aria-hidden />
-        <span className="font-semibold">רשימות פתוחות:</span>
-        {pinned.map((list) => (
+        <span className="font-semibold">נוכחות פתוחה להשלמה:</span>
+        {open.map((meeting) => (
           <Link
-            key={list.id}
-            to={`/lists/${list.groupKey}`}
-            className={`rounded-full bg-surface px-2.5 py-0.5 font-medium hover:underline ${isOverdue(list, now) ? "text-danger" : ""}`}
+            key={meeting.id}
+            to={`/history/${meeting.groupKey}`}
+            className={`rounded-full bg-surface px-2.5 py-0.5 font-medium hover:underline ${isOverdue(meeting, now) ? "text-danger" : ""}`}
           >
-            {list.name} · {list.checkedCount}/{list.totalCount}
+            {meeting.groupName} · {formatDate(meeting.date)} · חסרים {meeting.missing}
           </Link>
         ))}
         {permission === "default" && (

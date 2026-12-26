@@ -47,6 +47,7 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
   const [highlighted, setHighlighted] = useState<string | null>(null);
 
   const [saveOpen, setSaveOpen] = useState(false);
+  const [saveAside, setSaveAside] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
 
@@ -98,6 +99,15 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
           missing: missingFields(entriesOf.get(person.id) ?? { status: "unset" }),
         }))
         .filter((person) => person.missing.length > 0),
+    [members, entriesOf],
+  );
+
+  const incompleteCount = useMemo(
+    () =>
+      (members ?? []).filter((person) => {
+        const entry = entriesOf.get(person.id) ?? { status: "unset" as const };
+        return entry.status === "unset" || missingFields(entry).length > 0;
+      }).length,
     [members, entriesOf],
   );
 
@@ -158,10 +168,17 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
         personId: person.id,
         entry: entriesOf.get(person.id) ?? { status: "unset" },
       })),
+      open: saveAside,
     });
     setSaveOpen(false);
     setUndoStack([]);
-    toast({ message: "הישיבה נשמרה בהיסטוריה והרשימה אופסה", tone: "success" });
+    toast({
+      message: saveAside
+        ? "הישיבה נשמרה בצד. אפשר להשלים אותה בהיסטוריה, והרשימה מוכנה לשבוע הבא"
+        : "הישיבה נשמרה בהיסטוריה והרשימה אופסה",
+      tone: "success",
+    });
+    setSaveAside(false);
   };
 
   const handleResetAll = async () => {
@@ -308,7 +325,12 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
 
       <SaveMeetingDialog
         open={saveOpen}
-        onOpenChange={setSaveOpen}
+        onOpenChange={(next) => {
+          setSaveOpen(next);
+          if (!next) setSaveAside(false);
+        }}
+        setAside={saveAside}
+        incompleteCount={incompleteCount}
         defaultName={draft?.name ?? group.name}
         defaultDate={draft?.date ?? todayIso()}
         defaultNotes={draft?.notes ?? ""}
@@ -334,6 +356,10 @@ export function AttendanceSheet({ group }: { group: GroupRow }) {
         onOpenChange={setMissingOpen}
         people={missingPeople}
         onJump={jumpTo}
+        onSetAside={() => {
+          setSaveAside(true);
+          setSaveOpen(true);
+        }}
       />
     </div>
   );
